@@ -1,0 +1,32 @@
+{
+  "bancos": [
+    {
+      "nombre": "Banco Pichincha",
+      "creditos": [
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-credito-hipotecario-de-vivienda"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-multiproposito"
+        }
+      ]
+    },
+    {
+      "nombre": "Banco del Pacífico",
+      "creditos": [
+        {
+          "url": "https://www.bancodelpacifico.com/personas/creditos/creditos-hipotecarios"
+        },
+        {
+          "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/credito-respaldado-por-tu-inversion"
+        },
+        {
+          "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/credito-pacifico"
+        },
+        {
+          "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/refinanciamiento-credito-educativo"
+        }
+      ]
+    }
+  ]
+}

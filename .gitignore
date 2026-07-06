@@ -1,0 +1,31 @@
+# Entornos virtuales
+**/venv/
+**/node_modules/
+**/.env
+**/.env.local
+# IDE y editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Logs
+**/storage/logs/*.log
+
+# Cache
+**/__pycache__/
+**/.cache/
+
+# Build de React
+frontend/dist/
+
+# Archivos de IA locales
+.aider*
+.opencode/
+opencode.json
+
+# PDFs de prueba
+scraper/*.pdf
