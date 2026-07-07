@@ -27,6 +27,39 @@
           "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/refinanciamiento-credito-educativo"
         }
       ]
+    },
+    {
+      "nombre": "Banco Guayaquil",
+      "creditos": [
+        {
+          "url": "https://www.bancoguayaquil.com/creditos/credito-pyme/"
+        },
+        {
+          "url": "https://www.bancoguayaquil.com/microfinanzas/"
+        }
+      ]
+    },
+    {
+      "nombre": "BIESS",
+      "creditos": [
+        {
+          "url": "https://www.biess.fin.ec/quirografarios/credito-inmediato"
+        },
+        {
+          "url": "https://www.biess.fin.ec/movil/productos-y-servicios/prestamos-hipotecarios"
+        }
+      ]
+    },
+    {
+      "nombre": "BanEcuador",
+      "creditos": [
+        {
+          "url": "https://www.banecuador.fin.ec/creditopyme/"
+        },
+        {
+          "url": "https://www.banecuador.fin.ec/creditoempresas/"
+        }
+      ]
     }
   ]
 }

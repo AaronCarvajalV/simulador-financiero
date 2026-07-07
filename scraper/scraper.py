@@ -137,7 +137,16 @@ def extraer_datos_multimodales_ia(ruta_archivo, nombre_banco, mime_type='text/pl
         # Manejo robusto de errores de parsing JSON
         try:
             json_final = json.loads(resultado_texto)
-            return json_final.get("creditos", []) # Retorna solo la lista de créditos para Laravel
+            
+            # Groq puede devolver un dict con clave "creditos" o directamente una lista
+            if isinstance(json_final, dict):
+                return json_final.get("creditos", [])
+            elif isinstance(json_final, list):
+                return json_final
+            else:
+                print(f"   ❌ Formato JSON inesperado: {type(json_final)}")
+                return None
+                
         except json.JSONDecodeError as e:
             print(f"   ❌ Groq devolvió JSON inválido: {e}")
             print(f"   Respuesta recibida: {resultado_texto[:200]}...")
@@ -150,7 +159,22 @@ def extraer_datos_multimodales_ia(ruta_archivo, nombre_banco, mime_type='text/pl
 def iniciar_extraccion_masiva():
     config = cargar_configuracion()
     if not config: return
-    cabeceras = {'User-Agent': 'Mozilla/5.0'}
+    
+    # Headers más realistas para evitar bloqueos
+    cabeceras = {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
+        'Accept-Language': 'es-EC,es;q=0.9,en-US;q=0.8,en;q=0.7',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'Connection': 'keep-alive',
+        'Upgrade-Insecure-Requests': '1',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Sec-Fetch-User': '?1',
+        'Cache-Control': 'max-age=0'
+    }
+    
     datos_totales = []
 
     print("🕷️🧠 ARAÑA v7.0: Arquitectura Multi-Agente Híbrida (Gemini + Groq)")
@@ -162,75 +186,110 @@ def iniciar_extraccion_masiva():
             if not url: continue
             
             print(f"  👉 Visitando: {url}")
-            try:
-                time.sleep(3) 
-                respuesta = requests.get(url, headers=cabeceras, verify=False, timeout=20)
+            
+            # Sistema de reintentos con backoff
+            max_reintentos = 3
+            respuesta = None
+            
+            for intento in range(max_reintentos):
+                try:
+                    time.sleep(3 + intento * 2)  # Delay creciente: 3s, 5s, 7s
+                    respuesta = requests.get(url, headers=cabeceras, verify=False, timeout=60)
+                    
+                    if respuesta.status_code == 200:
+                        break
+                    else:
+                        print(f"     ⚠️ Status {respuesta.status_code}, reintentando...")
+                        
+                except requests.exceptions.Timeout:
+                    print(f"     ⏱️ Timeout (intento {intento + 1}/{max_reintentos}), reintentando...")
+                    if intento == max_reintentos - 1:
+                        print("     ❌ Error: Timeout después de 3 intentos")
+                        continue
+                        
+                except requests.exceptions.ConnectionError as e:
+                    print(f"     🔌 Connection error (intento {intento + 1}/{max_reintentos}): {str(e)[:50]}")
+                    if intento == max_reintentos - 1:
+                        print("     ❌ Error: Connection reset después de 3 intentos")
+                        continue
+                    
+                except Exception as e:
+                    print(f"     ❌ Error inesperado: {e}")
+                    break
+            
+            # Si después de los reintentos no hay respuesta válida, saltar
+            if respuesta is None or respuesta.status_code != 200:
+                print("     ⚠️ No se extrajeron datos válidos.")
+                continue
                 
-                if respuesta.status_code == 200:
-                    tipo_contenido = respuesta.headers.get('Content-Type', '').lower()
-                    
-                    # Usar tempfile para evitar colisiones
-                    with tempfile.NamedTemporaryFile(delete=False, suffix='.tmp') as tmp:
-                        nombre_archivo_temp = tmp.name
-                    
-                    try:
-                        mime_type = 'text/plain'
-                        if 'application/pdf' in tipo_contenido:
-                            print("     📄 PDF detectado. Pasando directo al Agente 1 (Gemini)...")
-                            with open(nombre_archivo_temp, 'wb') as f:
-                                f.write(respuesta.content)
-                            mime_type = 'application/pdf'
-                        else:
-                            print("     🌐 HTML detectado. Aplicando extracción focalizada...")
-                            sopa = BeautifulSoup(respuesta.content, 'html.parser')
+            try:
+                tipo_contenido = respuesta.headers.get('Content-Type', '').lower()
+                
+                # Usar tempfile para evitar colisiones
+                with tempfile.NamedTemporaryFile(delete=False, suffix='.tmp') as tmp:
+                    nombre_archivo_temp = tmp.name
+                
+                try:
+                    mime_type = 'text/plain'
+                    if 'application/pdf' in tipo_contenido:
+                        print("     📄 PDF detectado. Pasando directo al Agente 1 (Gemini)...")
+                        with open(nombre_archivo_temp, 'wb') as f:
+                            f.write(respuesta.content)
+                        mime_type = 'application/pdf'
+                    else:
+                        print("     🌐 HTML detectado. Aplicando extracción focalizada...")
+                        sopa = BeautifulSoup(respuesta.content, 'html.parser')
+                        
+                        # 1. Limpieza base agresiva
+                        for tag in sopa(["script", "style", "svg", "nav", "footer", "header", "aside", "form", "button", "iframe"]): 
+                            tag.extract()
                             
-                            # 1. Limpieza base agresiva
-                            for tag in sopa(["script", "style", "svg", "nav", "footer", "header", "aside", "form", "button", "iframe"]): 
-                                tag.extract()
-                                
-                            # 2. FILTRO POSITIVO: Contenedores de alto valor
-                            bloques_relevantes = []
+                        # 2. FILTRO POSITIVO: Contenedores de alto valor
+                        bloques_relevantes = []
+                        
+                        for tabla in sopa.find_all('table'):
+                            bloques_relevantes.append(tabla.get_text(separator=' ', strip=True))
                             
-                            for tabla in sopa.find_all('table'):
-                                bloques_relevantes.append(tabla.get_text(separator=' ', strip=True))
-                                
-                            for lista in sopa.find_all(['ul', 'ol']):
-                                bloques_relevantes.append(lista.get_text(separator=' ', strip=True))
-                                
-                            palabras_clave = ['tasa', 'interés', 'monto', 'plazo', 'financiamiento', 'hasta', 'desde', 'meses']
-                            for elemento in sopa.find_all(['p', 'div', 'h2', 'h3']):
-                                texto_elemento = elemento.get_text(separator=' ', strip=True)
-                                texto_limpio_lower = texto_elemento.lower()
-                                
-                                if any(palabra in texto_limpio_lower for palabra in palabras_clave) and any(char.isdigit() for char in texto_elemento):
-                                    if len(texto_elemento) < 500: 
-                                        bloques_relevantes.append(texto_elemento)
+                        for lista in sopa.find_all(['ul', 'ol']):
+                            bloques_relevantes.append(lista.get_text(separator=' ', strip=True))
+                            
+                        palabras_clave = ['tasa', 'interés', 'monto', 'plazo', 'financiamiento', 'hasta', 'desde', 'meses']
+                        for elemento in sopa.find_all(['p', 'div', 'h2', 'h3']):
+                            texto_elemento = elemento.get_text(separator=' ', strip=True)
+                            texto_limpio_lower = texto_elemento.lower()
+                            
+                            if any(palabra in texto_limpio_lower for palabra in palabras_clave) and any(char.isdigit() for char in texto_elemento):
+                                if len(texto_elemento) < 500: 
+                                    bloques_relevantes.append(texto_elemento)
 
-                            texto_final_puro = ' | '.join(list(set(bloques_relevantes)))
-                            
-                            # Si el filtro positivo fue demasiado estricto, usamos un plan B
-                            if len(texto_final_puro) < 50:
-                                texto_final_puro = ' '.join(sopa.get_text().split())
-                            
-                            with open(nombre_archivo_temp, 'w', encoding='utf-8') as f:
-                                # 4000 caracteres de datos puros y comprimidos
-                                f.write(texto_final_puro[:4000]) 
+                        texto_final_puro = ' | '.join(list(set(bloques_relevantes)))
                         
-                        # El balón pasa a nuestra nueva función de dos cerebros (Gemini + Groq)
-                        datos_ia = extraer_datos_multimodales_ia(nombre_archivo_temp, banco['nombre'], mime_type)
+                        # Si el filtro positivo fue demasiado estricto, usamos un plan B
+                        if len(texto_final_puro) < 50:
+                            texto_final_puro = ' '.join(sopa.get_text().split())
                         
-                        if datos_ia:
-                            print(f"     ✅ Extraídos {len(datos_ia)} productos correctamente.")
-                            # Aseguramos que ningún JSON vaya sin el nombre de la institución
-                            for item in datos_ia:
-                                item['banco_nombre'] = banco['nombre']
-                            datos_totales.extend(datos_ia)
-                        else:
-                            print("     ⚠️ No se extrajeron datos válidos.")
-                    finally:
-                        # Limpieza garantizada del archivo temporal
-                        if os.path.exists(nombre_archivo_temp):
-                            os.remove(nombre_archivo_temp)
+                        with open(nombre_archivo_temp, 'w', encoding='utf-8') as f:
+                            # 4000 caracteres de datos puros y comprimidos
+                            f.write(texto_final_puro[:4000]) 
+                    
+                    # Delay para evitar rate limiting de Gemini
+                    time.sleep(2)
+                    
+                    # El balón pasa a nuestra nueva función de dos cerebros (Gemini + Groq)
+                    datos_ia = extraer_datos_multimodales_ia(nombre_archivo_temp, banco['nombre'], mime_type)
+                    
+                    if datos_ia:
+                        print(f"     ✅ Extraídos {len(datos_ia)} productos correctamente.")
+                        # Aseguramos que ningún JSON vaya sin el nombre de la institución
+                        for item in datos_ia:
+                            item['banco_nombre'] = banco['nombre']
+                        datos_totales.extend(datos_ia)
+                    else:
+                        print("     ⚠️ No se extrajeron datos válidos.")
+                finally:
+                    # Limpieza garantizada del archivo temporal
+                    if os.path.exists(nombre_archivo_temp):
+                        os.remove(nombre_archivo_temp)
                             
             except Exception as e:
                 print(f"     ❌ Error de red: {e}")
