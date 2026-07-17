@@ -1,0 +1,16 @@
+{
+  "bancos_pdf": [
+    {
+      "nombre": "Banco Pichincha",
+      "url_transparencia": "https://www.pichincha.com/transparencia/transparencia"
+    },
+    {
+      "nombre": "Banco Guayaquil",
+      "url_transparencia": "https://www.bancoguayaquil.com/transparencia/"
+    },
+    {
+      "nombre": "Banco del Pacífico",
+      "url_transparencia": "https://www.bancodelpacifico.com/transparencia-de-informacion"
+    }
+  ]
+}

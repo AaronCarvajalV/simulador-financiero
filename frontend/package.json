@@ -10,9 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "gsap": "^3.15.0",
+    "poisson-disk-sampling": "^2.3.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "recharts": "^3.8.1",
+    "three": "^0.185.1",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

@@ -42,7 +42,8 @@ def cargar_configuracion():
 def enviar_a_laravel(creditos):
     headers = {
         "Content-Type": "application/json",
-        "X-API-Token": API_AUTH_TOKEN
+        "X-API-Token": API_AUTH_TOKEN,
+        "X-Source": "web_scraper"
     }
     try:
         respuesta = requests.post(URL_LARAVEL, json=creditos, headers=headers, timeout=10)
@@ -71,10 +72,14 @@ def extraer_datos_multimodales_ia(ruta_archivo, nombre_banco, mime_type='text/pl
         )
         
         prompt_lector = f"""
-        Lee este documento financiero de {nombre_banco}. Encuentra y extrae todos los datos 
-        numéricos crudos sobre préstamos y créditos (tasas de interés, plazos en meses/años, 
+        Analiza este documento financiero de {nombre_banco}. Encuentra y extrae todos los datos 
+        numéricos crudos sobre préstamos y créditos (tasas de interés anual, plazos en meses, 
         montos máximos/mínimos, y condiciones).
-        Devuelve solo un resumen exhaustivo en texto plano de los datos encontrados.
+        Si notas que información CRÍTICA (especialmente la tasa de interés actual, montos máximos o requisitos) 
+        está ausente o es vaga, UTILIZA LA BÚSQUEDA DE GOOGLE para buscar la información oficial y 
+        más actualizada sobre este producto específico en Ecuador.
+        Devuelve solo un resumen exhaustivo en texto plano de los datos encontrados, y si no encuentras 
+        algo incluso después de buscar, indica claramente que no está disponible.
         """
         
         # Agregamos reintentos para Gemini por si la API gratuita está saturada
@@ -83,9 +88,14 @@ def extraer_datos_multimodales_ia(ruta_archivo, nombre_banco, mime_type='text/pl
         
         for intento in range(max_reintentos):
             try:
+                # Usamos google_search para que Gemini busque lo que falta
+                configuracion_gemini = types.GenerateContentConfig(
+                    tools=[{"google_search": {}}]
+                )
                 respuesta_lectura = cliente_gemini.models.generate_content(
                     model='gemini-2.5-flash',
-                    contents=[archivo_subido, prompt_lector]
+                    contents=[archivo_subido, prompt_lector],
+                    config=configuracion_gemini
                 )
                 datos_crudos = respuesta_lectura.text
                 break # Si tiene éxito, salimos del bucle
@@ -113,11 +123,13 @@ def extraer_datos_multimodales_ia(ruta_archivo, nombre_banco, mime_type='text/pl
         Toma estos datos crudos de {nombre_banco} y conviértelos en una lista de objetos JSON.
         Campos requeridos por cada objeto: nombre_comercial, categoria_estandarizada, tasa_interes_anual, monto_minimo, monto_maximo, plazo_minimo, plazo_maximo, condiciones_especiales.
         
-        REGLAS VITALES DE TIPADO (¡RESPETA ESTO ESTRICTAMENTE!):
-        1. categoria_estandarizada: String. Solo permite "consumo", "pyme", "microcredito", "hipotecario" o "educativo".
+        REGLAS VITALES DE TIPADO Y LÓGICA (¡RESPETA ESTO ESTRICTAMENTE!):
+        1. categoria_estandarizada: String. Solo permite "consumo", "pyme", "microcredito", "hipotecario", "educativo" o "inversion".
         2. numéricos (tasa, montos, plazos): Deben ser un número (Float/Int) o null. PROHIBIDO usar arrays o strings para los números.
         3. condiciones_especiales: String. Debe ser una ÚNICA cadena de texto. Si hay múltiples requisitos, únelos con un punto y coma (;). PROHIBIDO enviar un array o lista en este campo.
-        4. Si un dato no existe, asigna el valor null (sin comillas).
+        4. Si un dato no existe en el texto, asigna EXACTAMENTE el valor null (sin comillas). No inventes datos. Es preferible devolver null a un dato erróneo.
+        5. LÓGICA DE PLAZOS: Los plazos (plazo_minimo, plazo_maximo) SIEMPRE deben expresarse en MESES. Si el texto dice "hasta 5 años", DEBES multiplicarlo por 12 y devolver 60. Un plazo máximo de 3 para un hipotecario no tiene sentido, verifica que no sean años.
+        6. LÓGICA DE MONTOS: Los montos deben ser razonables. Si encuentras un monto como $83, es probable que sea una cuota mensual de ejemplo, NO el "monto_maximo". Si el monto es absurdo (< 500), ignóralo y asigna null.
         
         Datos crudos extraídos:
         {datos_crudos}
@@ -155,6 +167,35 @@ def extraer_datos_multimodales_ia(ruta_archivo, nombre_banco, mime_type='text/pl
     except Exception as e:
         print(f"   ❌ Error en el flujo Multi-Agente: {e}")
         return None
+
+def limpiar_datos_logicos(creditos):
+    """
+    Malla de seguridad adicional en Python para evitar datos absurdos.
+    Si Groq falló en la conversión, lo corregimos aquí.
+    """
+    for c in creditos:
+        # Convertir años a meses si Groq falló
+        p_max = c.get('plazo_maximo')
+        if p_max is not None and isinstance(p_max, (int, float)):
+            if p_max <= 10 and c.get('categoria_estandarizada') != 'microcredito':
+                c['plazo_maximo'] = int(p_max * 12)
+                print(f"     🔧 Corregido: plazo_maximo {p_max} asimilado como años -> {c['plazo_maximo']} meses.")
+
+        # Limpiar montos absurdos (< 500)
+        m_max = c.get('monto_maximo')
+        if m_max is not None and isinstance(m_max, (int, float)):
+            if m_max < 500:
+                c['monto_maximo'] = None
+                print(f"     🔧 Corregido: monto_maximo {m_max} descartado por ser irrazonable.")
+                
+        # Limpiar tasas extrañas (ej. mayores a 100 o negativas)
+        tasa = c.get('tasa_interes_anual')
+        if tasa is not None and isinstance(tasa, (int, float)):
+            if tasa > 100 or tasa < 0:
+                c['tasa_interes_anual'] = None
+                print(f"     🔧 Corregido: tasa {tasa}% descartada por ser ilógica.")
+                
+    return creditos
 
 def iniciar_extraccion_masiva():
     config = cargar_configuracion()
@@ -279,10 +320,14 @@ def iniciar_extraccion_masiva():
                     datos_ia = extraer_datos_multimodales_ia(nombre_archivo_temp, banco['nombre'], mime_type)
                     
                     if datos_ia:
+                        # Pasamos por la malla de seguridad de Python
+                        datos_ia = limpiar_datos_logicos(datos_ia)
+                        
                         print(f"     ✅ Extraídos {len(datos_ia)} productos correctamente.")
-                        # Aseguramos que ningún JSON vaya sin el nombre de la institución
+                        # Aseguramos que ningún JSON vaya sin la institución y la URL de origen
                         for item in datos_ia:
                             item['banco_nombre'] = banco['nombre']
+                            item['url_origen'] = url
                         datos_totales.extend(datos_ia)
                     else:
                         print("     ⚠️ No se extrajeron datos válidos.")

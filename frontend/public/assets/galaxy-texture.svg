@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <polygon points="250,50 450,150 450,350 250,450 50,350 50,150" fill="none" stroke="white" stroke-width="60"/>
+  <polyline points="50,150 250,250 450,150" fill="none" stroke="white" stroke-width="60"/>
+  <line x1="250" y1="250" x2="250" y2="450" stroke="white" stroke-width="60"/>
+</svg>

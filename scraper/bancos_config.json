@@ -60,6 +60,72 @@
           "url": "https://www.banecuador.fin.ec/creditoempresas/"
         }
       ]
+    },
+    {
+      "nombre": "Banco General Rumiñahui",
+      "creditos": [
+        {
+          "url": "https://www.bgr.com.ec/personas/creditos/credito-en-linea/"
+        },
+        {
+          "url": "https://www.bgr.com.ec/personas/creditos/credito-miti-miti/"
+        }
+      ]
+    },
+    {
+      "nombre": "Banco Solidario",
+      "creditos": [
+        {
+          "url": "https://www.banco-solidario.com/creditos/credito-personal"
+        },
+        {
+          "url": "https://www.banco-solidario.com/creditos/microcreditos"
+        }
+      ]
+    },
+    {
+      "nombre": "Banco del Austro",
+      "creditos": [
+        {
+          "url": "https://www.bancodelaustro.com/principal/personas/creditos/consumo"
+        },
+        {
+          "url": "https://www.bancodelaustro.com/principal/personas/creditos/inmobiliario"
+        }
+      ]
+    },
+    {
+      "nombre": "Banco Internacional",
+      "creditos": [
+        {
+          "url": "https://www.bancointernacional.com.ec/creditos/credito-de-consumo/"
+        },
+        {
+          "url": "https://www.bancointernacional.com.ec/creditos/credito-hipotecario/"
+        }
+      ]
+    },
+    {
+      "nombre": "Banco Bolivariano",
+      "creditos": [
+        {
+          "url": "https://www.bolivariano.com/personas/creditos/credimax-online"
+        },
+        {
+          "url": "https://www.bolivariano.com/personas/creditos/credimax-educativo"
+        }
+      ]
+    },
+    {
+      "nombre": "Produbanco",
+      "creditos": [
+        {
+          "url": "https://www.produbanco.com.ec/banca-personas/creditos/"
+        },
+        {
+          "url": "https://www.produbanco.com.ec/banca-de-empresas/credito-y-tarjetas-de-credito/"
+        }
+      ]
     }
   ]
 }

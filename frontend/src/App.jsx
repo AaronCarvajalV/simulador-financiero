@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react';
+import DynamicGalaxy from './components/galaxy/DynamicGalaxy';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://simulador-bancario.test';
@@ -9,94 +10,77 @@ const TarjetaBanco = memo(({ banco, index, onSelect, formatearMoneda, temaOscuro
   
   return (
     <div 
-      className={`relative rounded-3xl p-6 transition-all duration-500 cursor-pointer group ${
-        temaOscuro 
-          ? 'bg-white shadow-xl hover:shadow-2xl' 
-          : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-lg hover:shadow-2xl'
-      }`}
-      style={{ 
-        animationDelay: `${index * 100}ms`,
-        transform: isHovered ? 'perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-8px)' : 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)',
-        transition: 'transform 0.3s ease, box-shadow 0.3s ease'
-      }}
+      className={`relative rounded-2xl p-6 transition-all duration-500 cursor-pointer group bg-white dark:bg-gray-900  border border-gray-200 dark:border-gray-800 shadow-lg hover:shadow-sm dark:bg-gray-900 dark:shadow-sm flex flex-col h-full`}
+      style={{ animationDelay: `${index * 100}ms` }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Borde con gradiente */}
-      {!temaOscuro && (
-        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-emerald-400/20 via-blue-400/20 to-purple-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
-      )}
-      
+
       {index === 0 && (
-        <div className="absolute top-4 left-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full z-10 shadow-lg shadow-emerald-500/50">
+        <div className="absolute top-4 left-4 bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-xs font-bold px-3 py-1 rounded-full z-10 shadow-lg ">
           Mejor Tasa
         </div>
       )}
       
-      <div className="flex flex-col gap-4 mt-8">
+      <div className="flex flex-col gap-4 mt-8 flex-grow">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <h3 className={`text-2xl font-bold ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent'}`}>
+            <h3 className={`text-2xl font-bold text-gray-900 tracking-tight dark:text-gray-100`}>
               {banco.banco_nombre}
             </h3>
-            <p className={`text-sm mt-1 ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>
+            <p className={`text-sm mt-1 text-gray-600 dark:text-gray-500`}>
               {banco.nombre_comercial}
             </p>
           </div>
-          <div className={`p-3 rounded-full flex-shrink-0 ${
-            temaOscuro 
-              ? 'bg-emerald-50' 
-              : 'bg-gradient-to-br from-emerald-100 to-emerald-50 shadow-md shadow-emerald-200/50'
-          }`}>
-            <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className={`p-3 rounded-full flex-shrink-0 bg-gray-100 dark:bg-gray-800 shadow-md`}>
+            <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={`text-xs font-semibold px-3 py-1 rounded-full capitalize ${
-            temaOscuro 
-              ? 'bg-gray-100 text-gray-700' 
-              : 'bg-gradient-to-r from-emerald-100 to-blue-100 text-gray-700 shadow-sm'
-          }`}>
+          <span className={`text-xs font-semibold px-3 py-1 rounded-full capitalize bg-gray-100 text-gray-700 shadow-sm dark:bg-gray-800 dark:text-gray-300`}>
             {banco.categoria_estandarizada}
           </span>
         </div>
 
-        <div className={`rounded-2xl p-4 border ${
-          temaOscuro 
-            ? 'bg-gray-50 border-gray-100' 
-            : 'bg-white/50 backdrop-blur-sm border-white/50 shadow-inner'
-        }`}>
-          <p className={`text-sm italic line-clamp-2 ${temaOscuro ? 'text-gray-600' : 'text-gray-700'}`}>
+        <div className={`rounded-2xl p-4 border bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 shadow-inner dark:bg-gray-950 dark:border-gray-800`}>
+          <p className={`text-sm italic line-clamp-2 text-gray-700 dark:text-gray-400`}>
             "{banco.condiciones_especiales || 'Revisar condiciones en agencia.'}"
           </p>
-          <div className={`flex gap-4 mt-3 text-xs font-medium ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>
-            {banco.monto_maximo && <span>Monto Máx: <span className={`font-bold ${temaOscuro ? 'text-gray-900' : 'text-gray-800'}`}>{formatearMoneda(banco.monto_maximo)}</span></span>}
-            {banco.plazo_maximo && <span>Plazo Máx: <span className={`font-bold ${temaOscuro ? 'text-gray-900' : 'text-gray-800'}`}>{banco.plazo_maximo} meses</span></span>}
+          <div className={`flex gap-4 mt-3 text-xs font-medium text-gray-600 dark:text-gray-500`}>
+            {banco.monto_maximo && <span>Monto Máx: <span className={`font-bold text-gray-800 dark:text-gray-100`}>{formatearMoneda(banco.monto_maximo)}</span></span>}
+            {banco.plazo_maximo && <span>Plazo Máx: <span className={`font-bold text-gray-800 dark:text-gray-100`}>{banco.plazo_maximo} meses</span></span>}
           </div>
         </div>
 
-        <div className="flex items-end justify-between pt-2">
+        <div className="flex items-end justify-between pt-2 mt-auto">
           <div>
-            <div className={`text-4xl font-bold ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent'}`}>
-              {banco.tasa_interes_anual}%
+            <div className={`text-3xl font-bold text-black tracking-tighter dark:text-white`}>
+              {banco.tasa_interes_anual ? `${banco.tasa_interes_anual}%` : 'Tasa No Disponible'}
             </div>
-            <div className={`text-xs font-medium uppercase tracking-wide ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>
-              Tasa Anual
+            <div className={`text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400 mt-1`}>
+              {banco.tasa_interes_anual ? 'Tasa Anual' : 'Revisar portal oficial'}
             </div>
           </div>
-          <button 
-            onClick={() => onSelect(banco.tasa_interes_anual)}
-            className={`font-bold py-3 px-6 rounded-xl transition-all shadow-lg hover:shadow-xl ${
-              temaOscuro 
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
-                : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-emerald-500/50'
-            }`}
-          >
-            Simular →
-          </button>
+          {banco.tasa_interes_anual ? (
+            <button 
+              onClick={() => onSelect(banco)}
+              className={`font-medium py-3 px-6 rounded-xl transition-all shadow-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transform hover:-translate-y-0.5`}
+            >
+              Simular →
+            </button>
+          ) : (
+            <a 
+              href={banco.url_origen || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-block font-medium py-3 px-6 rounded-xl transition-all shadow-md border border-gray-200 bg-white text-black hover:bg-gray-50 dark:border-gray-700 dark:bg-[#111] dark:text-white dark:hover:bg-[#222] transform hover:-translate-y-0.5`}
+            >
+              Más info ↗
+            </a>
+          )}
         </div>
       </div>
     </div>
@@ -109,30 +93,48 @@ const FilaTabla = memo(({ fila, tablaActiva, temaOscuro }) => {
   return (
     <tr className={`transition-colors ${
       esGracia 
-        ? temaOscuro ? 'bg-amber-50 hover:bg-amber-100' : 'bg-amber-50/50 hover:bg-amber-100/70'
-        : temaOscuro ? 'hover:bg-gray-50' : 'hover:bg-emerald-50/30'
+        ? 'bg-gray-100/50 hover:bg-gray-200/70 dark:bg-gray-800/50 dark:hover:bg-gray-700/50'
+        : 'hover:bg-gray-50 dark:hover:bg-gray-800/30'
     }`}>
-      <td className={`p-4 font-bold ${temaOscuro ? 'text-gray-900' : 'text-gray-800'}`}>{fila.periodo}</td>
+      <td className={`p-4 font-bold text-gray-800 dark:text-gray-100`}>{fila.periodo}</td>
       <td className="p-4">
         <span className={`px-3 py-1 rounded-full text-xs font-bold ${
           esGracia 
-            ? 'bg-amber-100 text-amber-900' 
-            : (tablaActiva === 'frances' ? 'bg-blue-100 text-blue-900' : 'bg-emerald-100 text-emerald-900')
+            ? 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' 
+            : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
         }`}>
           {fila.tipo}
         </span>
       </td>
-      <td className={`p-4 font-bold ${temaOscuro ? 'text-gray-900' : 'text-gray-800'}`}>${fila.cuota}</td>
-      <td className="p-4 text-rose-600 font-medium">${fila.interes}</td>
-      <td className="p-4 text-emerald-700 font-medium">${fila.amortizacion}</td>
-      <td className={`p-4 font-semibold ${temaOscuro ? 'text-gray-900' : 'text-gray-800'}`}>${fila.saldo}</td>
+      <td className={`p-4 font-bold text-gray-800 dark:text-gray-100`}>${fila.cuota}</td>
+      <td className="p-4 text-gray-500 dark:text-gray-400 font-medium">${fila.interes}</td>
+      <td className={`p-4 font-medium text-gray-800 dark:text-gray-200`}>${fila.amortizacion}</td>
+      <td className={`p-4 font-semibold text-gray-800 dark:text-gray-100`}>${fila.saldo}</td>
     </tr>
   );
 });
 
 function App() {
-  const [temaOscuro, setTemaOscuro] = useState(true);
   const [vistaActiva, setVistaActiva] = useState('manual');
+  const [temaOscuro, setTemaOscuro] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    if (temaOscuro) {
+      root.classList.add('dark');
+      localStorage.theme = 'dark';
+      document.querySelector('meta[name="color-scheme"]').content = 'dark';
+    } else {
+      root.classList.remove('dark');
+      localStorage.theme = 'light';
+      document.querySelector('meta[name="color-scheme"]').content = 'light';
+    }
+  }, [temaOscuro]);
   const [capital, setCapital] = useState('');
   const [frecuencia, setFrecuencia] = useState('mensual');
   const [periodos, setPeriodos] = useState('');
@@ -154,6 +156,16 @@ function App() {
   const [errorPeriodos, setErrorPeriodos] = useState(null);
   const [errorTasa, setErrorTasa] = useState(null);
   const [errorGracia, setErrorGracia] = useState(null);
+  
+  const [flipFrances, setFlipFrances] = useState(false);
+  const [flipAleman, setFlipAleman] = useState(false);
+  const [flipAhorro, setFlipAhorro] = useState(false);
+  const [flipTendencia, setFlipTendencia] = useState(false);
+  const [flipExportar, setFlipExportar] = useState(false);
+  
+  const [limiteMonto, setLimiteMonto] = useState(null);
+  const [limitePlazo, setLimitePlazo] = useState(null);
+  const [bancoSeleccionado, setBancoSeleccionado] = useState(null);
 
   const nombresPeriodos = useMemo(() => ({
     semanal: 'Semanas', quincenal: 'Quincenas', mensual: 'Meses',
@@ -170,21 +182,44 @@ function App() {
     }).format(valor);
   }, []);
 
-  const validarCapital = useCallback((valor) => {
+  const validarCapital = useCallback((valor, limite = limiteMonto) => {
     const num = parseFloat(valor);
     if (!valor) return null;
     if (num < 100) return 'Monto mínimo: $100';
+    if (limite && num > limite) return `Monto máximo permitido: $${limite.toLocaleString('es-EC')}`;
     if (num > 10000000) return 'Monto máximo: $10,000,000';
     return null;
+  }, [limiteMonto]);
+
+  const getMeses = useCallback((valor, freq) => {
+    const num = parseInt(valor);
+    if (isNaN(num)) return 0;
+    switch (freq) {
+      case 'semanal': return num / 4;
+      case 'quincenal': return num / 2;
+      case 'mensual': return num;
+      case 'bimestral': return num * 2;
+      case 'trimestral': return num * 3;
+      case 'semestral': return num * 6;
+      case 'anual': return num * 12;
+      default: return num;
+    }
   }, []);
 
-  const validarPeriodos = useCallback((valor) => {
+  const validarPeriodos = useCallback((valor, freq = frecuencia, limite = limitePlazo) => {
     const num = parseInt(valor);
     if (!valor) return null;
     if (num < 1) return 'Mínimo 1 periodo';
     if (num > 360) return 'Máximo 360 periodos (30 años)';
+    
+    if (limite) {
+      const meses = getMeses(valor, freq);
+      if (meses > limite) {
+        return `El plazo máximo de esta oferta es de ${limite} meses.`;
+      }
+    }
     return null;
-  }, []);
+  }, [frecuencia, limitePlazo, getMeses]);
 
   const validarTasa = useCallback((valor) => {
     const num = parseFloat(valor);
@@ -243,11 +278,40 @@ function App() {
     setBuscandoBancos(false);
   }, [busquedaMonto, busquedaPlazo, busquedaTipo]);
 
-  const seleccionarTasa = useCallback((tasaSeleccionada) => {
-    setTasa(tasaSeleccionada);
-    if (busquedaMonto) setCapital(busquedaMonto);
-    if (busquedaPlazo) setPeriodos(busquedaPlazo);
-    setFrecuencia('mensual'); 
+  const seleccionarTasa = useCallback((banco) => {
+    setTasa(banco.tasa_interes_anual);
+    
+    // Import values from the offer if they exist
+    if (banco.monto_maximo) {
+      setCapital(banco.monto_maximo.toString());
+      setLimiteMonto(banco.monto_maximo);
+      setErrorCapital(null);
+    } else if (busquedaMonto) {
+      setCapital(busquedaMonto);
+      setLimiteMonto(null);
+      setErrorCapital(null);
+    } else {
+      setLimiteMonto(null);
+      setErrorCapital(null);
+    }
+
+    if (banco.plazo_maximo) {
+      setPeriodos(banco.plazo_maximo.toString());
+      setLimitePlazo(banco.plazo_maximo);
+      setErrorPeriodos(null);
+      setFrecuencia('mensual'); 
+    } else if (busquedaPlazo) {
+      setPeriodos(busquedaPlazo);
+      setLimitePlazo(null);
+      setErrorPeriodos(null);
+      setFrecuencia('mensual'); 
+    } else {
+      setLimitePlazo(null);
+      setErrorPeriodos(null);
+      setFrecuencia('mensual'); 
+    }
+
+    setBancoSeleccionado(banco);
     setVistaActiva('manual');
     window.scrollTo({ top: 0, behavior: 'smooth' }); 
   }, [busquedaMonto, busquedaPlazo]);
@@ -331,55 +395,30 @@ function App() {
   };
 
   return (
-    <div className={`min-h-screen font-sans relative overflow-hidden transition-colors duration-500 ${
-      temaOscuro ? 'bg-[#061a0f] text-white' : 'bg-gradient-to-br from-emerald-50 via-blue-50 to-purple-50 text-gray-900'
-    }`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      
-      {/* Fondo modo oscuro */}
-      {temaOscuro && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-br from-[#061a0f] via-[#0a2818] to-[#061a0f]"></div>
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.15) 0%, transparent 50%)`,
-          }}></div>
-          <div className="absolute inset-0 opacity-10" style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }}></div>
-        </>
-      )}
-
-      {/* Fondo modo claro con patrón animado */}
-      {!temaOscuro && (
-        <>
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-blue-50 to-purple-50"></div>
-          <div className="absolute inset-0 opacity-30" style={{
-            backgroundImage: `radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 20%, rgba(168, 85, 247, 0.1) 0%, transparent 50%)`,
-          }}></div>
-          {/* Patrón decorativo sutil */}
-          <div className="absolute inset-0 opacity-5" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2310b981' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }}></div>
-        </>
-      )}
+    <div className={`min-h-screen font-sans relative overflow-hidden transition-colors duration-500 bg-transparent text-black dark:text-white`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       
       {/* Contenido principal */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <DynamicGalaxy isDarkMode={temaOscuro} />
+      </div>
       <div className="relative z-10">
         {/* NavBar */}
-        <nav className={`border-b backdrop-blur-xl transition-colors duration-500 ${
-          temaOscuro ? 'bg-black/20 border-white/10' : 'bg-white/70 border-white/50 shadow-lg'
-        }`}>
+        <nav className={`transition-colors duration-500 bg-transparent`}>
           <div className="max-w-7xl mx-auto px-8 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-lg shadow-lg ${
-                temaOscuro 
-                  ? 'bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-emerald-500/50' 
-                  : 'bg-gradient-to-br from-emerald-500 to-blue-500 shadow-emerald-500/30'
-              }`}>
-                S
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold shadow-lg overflow-hidden bg-black dark:bg-white text-white dark:text-black`}>
+                <img 
+                  src="/logo.png" 
+                  alt="C" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.parentElement.innerText = 'C';
+                  }}
+                />
               </div>
-              <span className={`text-xl font-bold tracking-tight ${temaOscuro ? 'text-white' : 'bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent'}`}>
-                Simulador Pro
+              <span className={`text-xl font-bold tracking-tight text-gray-900 tracking-tight dark:text-white`}>
+                Credi Matcher
               </span>
             </div>
             
@@ -388,12 +427,8 @@ function App() {
                 onClick={() => setVistaActiva('manual')}
                 className={`px-5 py-2 rounded-xl font-semibold transition-all ${
                   vistaActiva === 'manual' 
-                    ? temaOscuro 
-                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/50' 
-                      : 'bg-gradient-to-r from-emerald-500 to-blue-500 text-white shadow-lg shadow-emerald-500/30'
-                    : temaOscuro 
-                      ? 'text-gray-300 hover:text-white hover:bg-white/10' 
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    ? 'bg-gray-900 text-white shadow-lg dark:bg-white dark:text-gray-900 dark:shadow-lg'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-white dark:bg-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/10'
                 }`}
               >
                 🛠️ Simulador Manual
@@ -402,48 +437,24 @@ function App() {
                 onClick={() => setVistaActiva('buscador')}
                 className={`px-5 py-2 rounded-xl font-semibold transition-all ${
                   vistaActiva === 'buscador' 
-                    ? temaOscuro 
-                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/50' 
-                      : 'bg-gradient-to-r from-emerald-500 to-blue-500 text-white shadow-lg shadow-emerald-500/30'
-                    : temaOscuro 
-                      ? 'text-gray-300 hover:text-white hover:bg-white/10' 
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    ? 'bg-gray-900 text-white shadow-lg dark:bg-white dark:text-gray-900 dark:shadow-lg'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-white dark:bg-gray-900 dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/10'
                 }`}
               >
                 🔍 Matchmaker IA
               </button>
             </div>
-
-            <button className={`px-6 py-2 rounded-xl font-semibold transition-all ${
-              temaOscuro 
-                ? 'border-2 border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white' 
-                : 'border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-500 hover:text-white shadow-md hover:shadow-lg'
-            }`}>
-              Get Started
-            </button>
           </div>
         </nav>
 
         {/* Hero Section */}
         <div className="max-w-7xl mx-auto px-8 py-16">
           <div className="text-center mb-12">
-            <div className={`inline-flex items-center gap-2 backdrop-blur-sm border rounded-full px-4 py-2 mb-6 ${
-              temaOscuro 
-                ? 'bg-white/10 border-white/20' 
-                : 'bg-white/70 border-white/50 shadow-md'
-            }`}>
-              <span className="bg-gradient-to-r from-emerald-500 to-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded shadow-md">NEW</span>
-              <span className={`text-sm ${temaOscuro ? 'text-gray-300' : 'text-gray-700'}`}>AI-Powered Financial Analysis</span>
-            </div>
             
-            <h1 className={`text-6xl font-bold mb-4 leading-tight ${
-              temaOscuro 
-                ? 'text-white' 
-                : 'bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 bg-clip-text text-transparent'
-            }`}>
+            <h1 className={`text-5xl md:text-7xl font-medium mb-4 leading-tight tracking-tighter text-black dark:text-white`}>
               {vistaActiva === 'manual' ? 'Simula tu Crédito' : 'Encuentra la Mejor Tasa'}
             </h1>
-            <p className={`text-xl max-w-2xl mx-auto ${temaOscuro ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p className={`text-xl max-w-2xl mx-auto text-gray-600 dark:text-gray-400`}>
               {vistaActiva === 'manual' 
                 ? 'Calcula cuotas, intereses y compara sistemas de amortización con precisión profesional.'
                 : 'Nuestro IA analiza los tarifarios bancarios para encontrar las mejores opciones para ti.'}
@@ -452,11 +463,7 @@ function App() {
 
           {/* Error global */}
           {errorBusqueda && (
-            <div className={`max-w-4xl mx-auto mb-8 backdrop-blur-sm border rounded-2xl p-6 ${
-              temaOscuro 
-                ? 'bg-red-500/20 border-red-500/50 text-red-200' 
-                : 'bg-red-50/80 border-red-200 text-red-800 shadow-lg'
-            }`}>
+            <div className={`max-w-4xl mx-auto mb-8 border rounded-2xl p-6 bg-gray-100/80 border-gray-300 text-gray-800 shadow-lg dark:bg-gray-800/80 dark:border-gray-600 dark:text-gray-200`}>
               <div className="flex items-start gap-3">
                 <svg className="w-6 h-6 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -472,15 +479,46 @@ function App() {
           {/* Vista Manual */}
           {vistaActiva === 'manual' && (
             <div className="space-y-8">
+              {/* Info de Oferta Seleccionada */}
+              {bancoSeleccionado && (
+                <div className={`max-w-5xl mx-auto rounded-2xl p-8 border bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-800 shadow-sm flex flex-col md:flex-row gap-8 items-start transition-all`}>
+                  <div className="flex-1 space-y-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-200 text-xs font-bold uppercase tracking-widest">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Oferta Aplicada
+                    </div>
+                    <div>
+                      <h3 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+                        {bancoSeleccionado.banco_nombre}
+                      </h3>
+                      <p className="text-lg text-gray-600 dark:text-gray-400 font-medium mt-1">
+                        {bancoSeleccionado.nombre_comercial} <span className="text-gray-400 dark:text-gray-600 mx-2">•</span> <span className="capitalize">{bancoSeleccionado.categoria_estandarizada}</span>
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-1 w-full p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-black dark:bg-white"></div>
+                    <h4 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-2 flex items-center gap-2">
+                      <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      Requisitos y Condiciones
+                    </h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed italic">
+                      "{bancoSeleccionado.condiciones_especiales || 'No existen condiciones especiales registradas para esta oferta. Acércate a tu agencia más cercana para mayor información.'}"
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Formulario */}
-              <div className={`max-w-5xl mx-auto rounded-3xl shadow-2xl p-8 transition-all duration-500 ${
-                temaOscuro 
-                  ? 'bg-white' 
-                  : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl shadow-emerald-200/20'
-              }`}>
+              <div className={`max-w-5xl mx-auto rounded-2xl shadow-sm p-8 transition-all duration-500 bg-white dark:bg-gray-900  border border-gray-200 dark:border-gray-800 shadow-sm  dark:bg-gray-900`}>
                 <form onSubmit={calcularAmortizacion} className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
-                    <label className={`text-sm font-semibold mb-2 block ${temaOscuro ? 'text-gray-700' : 'text-gray-700'}`}>Capital ($)</label>
+                    <label className={`text-sm font-semibold mb-2 block text-gray-700 dark:text-gray-300`}>Capital ($)</label>
                     <input 
                       type="text" 
                       value={formatearMoneda(capital)}
@@ -490,25 +528,21 @@ function App() {
                         setErrorCapital(validarCapital(soloNumeros));
                       }}
                       required 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`} 
                     />
-                    {errorCapital && <p className="text-red-500 text-xs mt-1 font-medium">{errorCapital}</p>}
+                    {errorCapital && <p className="text-gray-500 dark:text-gray-400 text-xs mt-1 font-medium">{errorCapital}</p>}
                   </div>
                   
                   <div>
-                    <label className={`text-sm font-semibold mb-2 block ${temaOscuro ? 'text-gray-700' : 'text-gray-700'}`}>Frecuencia</label>
+                    <label className={`text-sm font-semibold mb-2 block text-gray-700 dark:text-gray-300`}>Frecuencia</label>
                     <select 
                       value={frecuencia} 
-                      onChange={(e) => setFrecuencia(e.target.value)} 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg cursor-pointer transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`}
+                      onChange={(e) => {
+                        const nuevaFrecuencia = e.target.value;
+                        setFrecuencia(nuevaFrecuencia);
+                        setErrorPeriodos(validarPeriodos(periodos, nuevaFrecuencia, limitePlazo));
+                      }} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg cursor-pointer transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`}
                     >
                       <option value="semanal">Semanal</option>
                       <option value="quincenal">Quincenal</option>
@@ -521,7 +555,7 @@ function App() {
                   </div>
                   
                   <div>
-                    <label className={`text-sm font-semibold mb-2 block ${temaOscuro ? 'text-gray-700' : 'text-gray-700'}`}>Tasa Anual (%)</label>
+                    <label className={`text-sm font-semibold mb-2 block text-gray-700 dark:text-gray-300`}>Tasa Anual (%)</label>
                     <input 
                       type="number" 
                       step="any" 
@@ -531,17 +565,13 @@ function App() {
                         setErrorTasa(validarTasa(e.target.value));
                       }}
                       required 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`} 
                     />
-                    {errorTasa && <p className="text-red-500 text-xs mt-1 font-medium">{errorTasa}</p>}
+                    {errorTasa && <p className="text-gray-500 dark:text-gray-400 text-xs mt-1 font-medium">{errorTasa}</p>}
                   </div>
                   
                   <div>
-                    <label className={`text-sm font-semibold mb-2 block ${temaOscuro ? 'text-gray-700' : 'text-gray-700'}`}>Plazo ({nombresPeriodos[frecuencia]})</label>
+                    <label className={`text-sm font-semibold mb-2 block text-gray-700 dark:text-gray-300`}>Plazo ({nombresPeriodos[frecuencia]})</label>
                     <input 
                       type="number" 
                       value={periodos} 
@@ -550,17 +580,13 @@ function App() {
                         setErrorPeriodos(validarPeriodos(e.target.value));
                       }}
                       required 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`} 
                     />
-                    {errorPeriodos && <p className="text-red-500 text-xs mt-1 font-medium">{errorPeriodos}</p>}
+                    {errorPeriodos && <p className="text-gray-500 dark:text-gray-400 text-xs mt-1 font-medium">{errorPeriodos}</p>}
                   </div>
                   
                   <div>
-                    <label className="text-sm font-semibold text-amber-600 mb-2 block">Gracia ({nombresPeriodos[frecuencia]})</label>
+                    <label className={`text-sm font-semibold mb-2 block text-gray-700 dark:text-gray-300`}>Gracia ({nombresPeriodos[frecuencia]})</label>
                     <input 
                       type="number" 
                       value={gracia} 
@@ -569,23 +595,15 @@ function App() {
                         setErrorGracia(validarGracia(e.target.value));
                       }}
                       min="0" 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all ${
-                        temaOscuro 
-                          ? 'bg-amber-50 border-amber-200 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-amber-700' 
-                          : 'bg-amber-50/70 backdrop-blur-sm border-amber-200 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-amber-700 shadow-inner'
-                      }`} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all bg-gray-50 border-gray-300 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-700 shadow-inner dark:bg-gray-950 dark:border-gray-700 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-300`} 
                     />
-                    {errorGracia && <p className="text-red-500 text-xs mt-1 font-medium">{errorGracia}</p>}
+                    {errorGracia && <p className="text-gray-500 dark:text-gray-400 text-xs mt-1 font-medium">{errorGracia}</p>}
                   </div>
                   
                   <button 
                     type="submit" 
                     disabled={cargando} 
-                    className={`w-full font-bold py-4 px-6 rounded-xl transition-all transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                      temaOscuro 
-                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white shadow-lg shadow-emerald-500/50' 
-                        : 'bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-600 hover:to-blue-600 text-white shadow-lg shadow-emerald-500/30'
-                    }`}
+                    className={`w-full font-bold py-4 px-6 rounded-xl transition-all transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-gray-900 hover:bg-gray-800 text-white shadow-lg dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900 dark:shadow-lg`}
                   >
                     {cargando ? 'Calculando...' : 'Calcular Simulación'}
                   </button>
@@ -595,210 +613,324 @@ function App() {
               {/* Resultados */}
               {resultado && (
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  <div className={`rounded-3xl p-8 shadow-2xl transition-all duration-500 ${
-                    temaOscuro 
-                      ? 'bg-white' 
-                      : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl shadow-blue-200/20'
-                  }`}>
-                    <div className="flex items-start justify-between mb-6">
-                      <div>
-                        <h3 className={`text-lg font-semibold mb-1 ${temaOscuro ? 'text-gray-600' : 'text-gray-700'}`}>Sistema Francés</h3>
-                        <p className="text-xs text-gray-400 uppercase tracking-wide">Cuota Fija</p>
+                  <div className="relative w-full group" style={{ perspective: '1000px' }}>
+                    <div className={`w-full transition-transform duration-700 [transform-style:preserve-3d] ${flipFrances ? '[transform:rotateY(180deg)]' : ''}`}>
+                      
+                      {/* Frente (Relative para definir altura) */}
+                      <div className={`relative w-full [backface-visibility:hidden] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800`}>
+                        <div className="flex items-start justify-between mb-6">
+                          <div>
+                            <h3 className={`text-lg font-semibold mb-1 text-gray-700 dark:text-gray-400`}>Sistema Francés</h3>
+                            <p className="text-xs text-gray-400 uppercase tracking-wide">Cuota Fija</p>
+                          </div>
+                          <div 
+                            className={`p-3 rounded-full bg-gray-100 dark:bg-gray-800 shadow-md cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors`}
+                            onMouseEnter={() => setFlipFrances(true)}
+                            onClick={() => setFlipFrances(true)}
+                            title="¿Cómo funciona?"
+                          >
+                            <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div>
+                            <p className={`text-sm mb-1 text-gray-600 dark:text-gray-500`}>Pago por periodo</p>
+                            <p className={`text-3xl font-bold text-gray-900 tracking-tight dark:text-gray-100`}>
+                              ${resultado.frances.cuota_regular}
+                            </p>
+                          </div>
+                          <div className={`pt-4 border-t border-gray-200/50 dark:border-gray-800`}>
+                            <p className={`text-sm mb-1 text-gray-600 dark:text-gray-500`}>Total a pagar</p>
+                            <p className={`text-4xl font-bold text-gray-900 tracking-tight dark:text-gray-100`}>
+                              ${resultado.frances.total_pagar}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div className={`p-3 rounded-full ${
-                        temaOscuro 
-                          ? 'bg-blue-50' 
-                          : 'bg-gradient-to-br from-blue-100 to-blue-50 shadow-md shadow-blue-200/50'
-                      }`}>
-                        <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
+
+                      {/* Reverso (Absolute, se ajusta al frente) */}
+                      <div 
+                        className={`absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex flex-col justify-center items-center text-center cursor-pointer`}
+                        onMouseLeave={() => setFlipFrances(false)}
+                        onClick={() => setFlipFrances(false)}
+                      >
+                        <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-4 dark:bg-blue-900/30 dark:text-blue-400">
+                          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-xl">¿Qué es el Sistema Francés?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                          En este sistema, <strong>todas tus cuotas son exactamente iguales</strong> de principio a fin. 
+                          Al inicio pagas más intereses que capital, y al final es al revés. Es ideal si buscas estabilidad y saber exactamente cuánto vas a pagar cada mes.
+                        </p>
+                        <p className="text-xs text-gray-400 mt-4 font-medium uppercase tracking-widest">(Click para volver)</p>
                       </div>
+
                     </div>
-                    <div className="space-y-4">
-                      <div>
-                        <p className={`text-sm mb-1 ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>Pago por periodo</p>
-                        <p className={`text-3xl font-bold ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent'}`}>
-                          ${resultado.frances.cuota_regular}
-                        </p>
+                  </div>
+
+                  <div className="relative w-full group" style={{ perspective: '1000px' }}>
+                    <div className={`w-full transition-transform duration-700 [transform-style:preserve-3d] ${flipAleman ? '[transform:rotateY(180deg)]' : ''}`}>
+                      
+                      {/* Frente (Relative para definir altura) */}
+                      <div className={`relative w-full [backface-visibility:hidden] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800`}>
+                        <div className="flex items-start justify-between mb-6">
+                          <div>
+                            <h3 className={`text-lg font-semibold mb-1 text-gray-700 dark:text-gray-400`}>Sistema Alemán</h3>
+                            <p className="text-xs text-gray-400 uppercase tracking-wide">Cuota Variable</p>
+                          </div>
+                          <div 
+                            className={`p-3 rounded-full bg-gray-100 dark:bg-gray-800 shadow-md cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors`}
+                            onMouseEnter={() => setFlipAleman(true)}
+                            onClick={() => setFlipAleman(true)}
+                            title="¿Cómo funciona?"
+                          >
+                            <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div>
+                            <p className={`text-sm mb-1 text-gray-600 dark:text-gray-500`}>Rango de Cuotas</p>
+                            <p className={`text-2xl font-bold text-gray-900 tracking-tight dark:text-gray-100`}>
+                              ${resultado.aleman.primera_cuota} → ${resultado.aleman.ultima_cuota}
+                            </p>
+                          </div>
+                          <div className={`pt-4 border-t border-gray-200/50 dark:border-gray-800`}>
+                            <p className={`text-sm mb-1 text-gray-600 dark:text-gray-500`}>Total a pagar</p>
+                            <p className={`text-4xl font-bold text-gray-900 tracking-tight dark:text-gray-100`}>
+                              ${resultado.aleman.total_pagar}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div className={`pt-4 border-t ${temaOscuro ? 'border-gray-100' : 'border-gray-200/50'}`}>
-                        <p className={`text-sm mb-1 ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>Total a pagar</p>
-                        <p className={`text-4xl font-bold ${temaOscuro ? 'text-blue-600' : 'bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent'}`}>
-                          ${resultado.frances.total_pagar}
+
+                      {/* Reverso (Absolute) */}
+                      <div 
+                        className={`absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex flex-col justify-center items-center text-center cursor-pointer`}
+                        onMouseLeave={() => setFlipAleman(false)}
+                        onClick={() => setFlipAleman(false)}
+                      >
+                        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-xl">¿Qué es el Sistema Alemán?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                          En este sistema, <strong>las cuotas van bajando</strong> cada mes. 
+                          Empiezas pagando una cuota más alta, pero el abono al capital es fijo. Esto hace que pagues menos intereses en total al final del crédito.
                         </p>
+                        <p className="text-xs text-gray-400 mt-4 font-medium uppercase tracking-widest">(Click para volver)</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className={`rounded-3xl p-8 shadow-2xl transition-all duration-500 ${
-                    temaOscuro 
-                      ? 'bg-white' 
-                      : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl shadow-emerald-200/20'
-                  }`}>
-                    <div className="flex items-start justify-between mb-6">
-                      <div>
-                        <h3 className={`text-lg font-semibold mb-1 ${temaOscuro ? 'text-gray-600' : 'text-gray-700'}`}>Sistema Alemán</h3>
-                        <p className="text-xs text-gray-400 uppercase tracking-wide">Cuota Variable</p>
+                  <div className="relative w-full group" style={{ perspective: '1000px' }}>
+                    <div className={`w-full transition-transform duration-700 [transform-style:preserve-3d] ${flipAhorro ? '[transform:rotateY(180deg)]' : ''}`}>
+                      {/* Frente */}
+                      <div className={`relative w-full [backface-visibility:hidden] bg-gray-900 dark:bg-white rounded-2xl p-8 shadow-sm text-white dark:text-gray-900`}>
+                        <div className="flex items-start justify-between mb-6">
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-300 dark:text-gray-600 mb-1">Ahorro Total</h3>
+                            <p className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide">Sistema Alemán vs Francés</p>
+                          </div>
+                          <div 
+                            className="bg-white dark:bg-gray-900 p-3 rounded-full cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                            onMouseEnter={() => setFlipAhorro(true)}
+                            onClick={() => setFlipAhorro(true)}
+                            title="¿De dónde sale este valor?"
+                          >
+                            <svg className="w-6 h-6 text-gray-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <div>
+                            <p className="text-sm text-gray-300 dark:text-gray-500 mb-1">Diferencia</p>
+                            <p className="text-5xl font-bold">${Math.round((resultado.frances.total_pagar - resultado.aleman.total_pagar) * 100) / 100}</p>
+                          </div>
+                          <div className="pt-4 border-t border-white/20 dark:border-gray-200">
+                            <p className="text-sm text-gray-300 dark:text-gray-500">El sistema alemán te ahorra dinero en intereses totales</p>
+                          </div>
+                        </div>
                       </div>
-                      <div className={`p-3 rounded-full ${
-                        temaOscuro 
-                          ? 'bg-emerald-50' 
-                          : 'bg-gradient-to-br from-emerald-100 to-emerald-50 shadow-md shadow-emerald-200/50'
-                      }`}>
-                        <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
+                      
+                      {/* Reverso */}
+                      <div 
+                        className={`absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-gray-800 dark:bg-gray-100 border border-gray-700 dark:border-gray-300 flex flex-col justify-center items-center text-center cursor-pointer text-white dark:text-gray-900`}
+                        onMouseLeave={() => setFlipAhorro(false)}
+                        onClick={() => setFlipAhorro(false)}
+                      >
+                        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <h3 className="font-bold mb-2 text-xl">¿De dónde sale este valor?</h3>
+                        <p className="text-sm text-gray-300 dark:text-gray-700 leading-relaxed">
+                          Este número es simplemente la resta matemática entre el total a pagar del Sistema Francés menos el total a pagar del Sistema Alemán. 
+                          Muestra la cantidad exacta de dinero (en puro interés) que te ahorras si optas por pagar cuotas más altas al principio.
+                        </p>
+                        <p className="text-xs text-gray-400 mt-4 font-medium uppercase tracking-widest">(Click para volver)</p>
                       </div>
                     </div>
-                    <div className="space-y-4">
-                      <div>
-                        <p className={`text-sm mb-1 ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>Rango de Cuotas</p>
-                        <p className={`text-2xl font-bold ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent'}`}>
-                          ${resultado.aleman.primera_cuota} → ${resultado.aleman.ultima_cuota}
-                        </p>
+                  </div>
+                  <div className="lg:col-span-2 relative w-full group" style={{ perspective: '1000px' }}>
+                    <div className={`w-full h-full transition-transform duration-700 [transform-style:preserve-3d] ${flipTendencia ? '[transform:rotateY(180deg)]' : ''}`}>
+                      {/* Frente */}
+                      <div className={`relative w-full h-full [backface-visibility:hidden] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800`}>
+                        <div className="flex items-center justify-between mb-6">
+                          <div>
+                            <h3 className={`text-lg font-semibold mb-1 text-gray-900 tracking-tight dark:text-gray-100 flex items-center gap-2`}>
+                              Tendencia de Pagos
+                              <div 
+                                className={`p-1.5 rounded-full bg-gray-100 dark:bg-gray-800 shadow-sm cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors ml-2`}
+                                onMouseEnter={() => setFlipTendencia(true)}
+                                onClick={() => setFlipTendencia(true)}
+                                title="¿Cómo leer este gráfico?"
+                              >
+                                <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                              </div>
+                            </h3>
+                            <p className={`text-sm text-gray-600 dark:text-gray-500`}>Comparación de cuotas entre sistemas</p>
+                          </div>
+                          <div className="flex items-center gap-4 text-sm">
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-gray-900 dark:bg-white rounded-full"></div>
+                              <span className={`font-medium text-gray-700 dark:text-gray-400`}>Francés</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-gray-400 dark:bg-gray-500 rounded-full"></div>
+                              <span className={`font-medium text-gray-700 dark:text-gray-400`}>Alemán</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="h-80">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={datosGrafica} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+                              <XAxis dataKey="periodo" stroke="var(--chart-text)" fontSize={12} tickLine={false} axisLine={false} />
+                              <YAxis stroke="var(--chart-text)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
+                              <Tooltip 
+                                contentStyle={{ 
+                                  backgroundColor: 'var(--chart-tooltip-bg)', 
+                                  borderColor: 'var(--chart-grid)', 
+                                  borderRadius: '12px', 
+                                  boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+                                  backdropFilter: 'blur(10px)'
+                                }} 
+                                itemStyle={{ color: 'var(--chart-text-bold)', fontWeight: 'bold' }} 
+                                formatter={(value) => [`$${value}`, undefined]} 
+                              />
+                              <Line type="monotone" dataKey="frances" name="Francés" stroke="#374151" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#374151' }} />
+                              <Line type="monotone" dataKey="aleman" name="Alemán" stroke="#9ca3af" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#9ca3af' }} />
+                            </LineChart>
+                          </ResponsiveContainer>
+                        </div>
                       </div>
-                      <div className={`pt-4 border-t ${temaOscuro ? 'border-gray-100' : 'border-gray-200/50'}`}>
-                        <p className={`text-sm mb-1 ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>Total a pagar</p>
-                        <p className={`text-4xl font-bold ${temaOscuro ? 'text-emerald-600' : 'bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent'}`}>
-                          ${resultado.aleman.total_pagar}
+                      
+                      {/* Reverso */}
+                      <div 
+                        className={`absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex flex-col justify-center items-center text-center cursor-pointer`}
+                        onMouseLeave={() => setFlipTendencia(false)}
+                        onClick={() => setFlipTendencia(false)}
+                      >
+                        <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-4 dark:bg-blue-900/30 dark:text-blue-400">
+                          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                          </svg>
+                        </div>
+                        <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-xl">¿Cómo interpretar este gráfico?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed max-w-lg">
+                          La línea horizontal (Francés) demuestra que tus cuotas no cambiarán nunca. <br/><br/>
+                          La línea que baja (Alemán) muestra cómo empieza costando más (arriba del Francés), pero a medida que avanzas en el tiempo la cuota disminuye hasta ser más barata. La <strong>intersección</strong> es el punto en el que el Alemán se vuelve mejor opción para tu bolsillo mensual.
                         </p>
+                        <p className="text-xs text-gray-400 mt-4 font-medium uppercase tracking-widest">(Click para volver)</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-3xl p-8 shadow-2xl text-white">
-                    <div className="flex items-start justify-between mb-6">
-                      <div>
-                        <h3 className="text-lg font-semibold text-emerald-100 mb-1">Ahorro Total</h3>
-                        <p className="text-xs text-emerald-200 uppercase tracking-wide">Sistema Alemán vs Francés</p>
-                      </div>
-                      <div className="bg-white/20 p-3 rounded-full">
-                        <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <div>
-                        <p className="text-sm text-emerald-100 mb-1">Diferencia</p>
-                        <p className="text-5xl font-bold">${Math.round((resultado.frances.total_pagar - resultado.aleman.total_pagar) * 100) / 100}</p>
-                      </div>
-                      <div className="pt-4 border-t border-white/20">
-                        <p className="text-sm text-emerald-100">El sistema alemán te ahorra dinero en intereses totales</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={`lg:col-span-2 rounded-3xl p-8 shadow-2xl transition-all duration-500 ${
-                    temaOscuro 
-                      ? 'bg-white' 
-                      : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl shadow-purple-200/20'
-                  }`}>
-                    <div className="flex items-center justify-between mb-6">
-                      <div>
-                        <h3 className={`text-lg font-semibold mb-1 ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent'}`}>
-                          Tendencia de Pagos
+                  <div className="relative w-full group" style={{ perspective: '1000px' }}>
+                    <div className={`w-full h-full transition-transform duration-700 [transform-style:preserve-3d] ${flipExportar ? '[transform:rotateY(180deg)]' : ''}`}>
+                      {/* Frente */}
+                      <div className={`relative h-full w-full rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center transition-all duration-500 bg-white dark:bg-gray-900 [backface-visibility:hidden] border border-gray-200 dark:border-gray-800`}>
+                        <div 
+                          className={`absolute top-4 right-4 p-2 rounded-full bg-gray-100 dark:bg-gray-800 shadow-sm cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors`}
+                          onMouseEnter={() => setFlipExportar(true)}
+                          onClick={() => setFlipExportar(true)}
+                          title="¿Para qué sirve descargar el CSV?"
+                        >
+                          <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        
+                        <div className={`p-4 rounded-full mb-4 bg-gray-100 dark:bg-gray-800 shadow-md`}>
+                          <svg className="w-8 h-8 text-gray-600 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                          </svg>
+                        </div>
+                        <h3 className={`text-lg font-semibold mb-2 text-gray-900 tracking-tight dark:text-gray-100`}>
+                          Exportar Reporte
                         </h3>
-                        <p className={`text-sm ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>Comparación de cuotas entre sistemas</p>
+                        <p className={`text-sm text-center mb-4 text-gray-600 dark:text-gray-500`}>
+                          Descarga tu simulación en formato CSV
+                        </p>
+                        <button 
+                          onClick={exportarExcel}
+                          className={`w-full font-bold py-3 px-6 rounded-xl transition-all shadow-lg bg-gray-900 hover:bg-gray-800 text-white dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900`}
+                        >
+                          📊 Descargar CSV
+                        </button>
                       </div>
-                      <div className="flex items-center gap-4 text-sm">
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                          <span className={`font-medium ${temaOscuro ? 'text-gray-600' : 'text-gray-700'}`}>Francés</span>
+                      
+                      {/* Reverso */}
+                      <div 
+                        className={`absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl p-8 shadow-sm transition-all duration-500 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex flex-col justify-center items-center text-center cursor-pointer`}
+                        onMouseLeave={() => setFlipExportar(false)}
+                        onClick={() => setFlipExportar(false)}
+                      >
+                        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
-                          <span className={`font-medium ${temaOscuro ? 'text-gray-600' : 'text-gray-700'}`}>Alemán</span>
-                        </div>
+                        <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-xl">¿Para qué sirve?</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                          El archivo CSV te permite abrir los resultados directamente en <strong>Excel, Google Sheets o Numbers</strong>. 
+                          Es muy útil si deseas analizar los datos más a fondo, guardarlos en tu computadora o enviarlos a tu asesor financiero.
+                        </p>
+                        <p className="text-xs text-gray-400 mt-4 font-medium uppercase tracking-widest">(Click para volver)</p>
                       </div>
-                    </div>
-                    <div className="h-80">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={datosGrafica} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke={temaOscuro ? '#e5e7eb' : '#d1d5db'} vertical={false} />
-                          <XAxis dataKey="periodo" stroke={temaOscuro ? '#9ca3af' : '#6b7280'} fontSize={12} tickLine={false} axisLine={false} />
-                          <YAxis stroke={temaOscuro ? '#9ca3af' : '#6b7280'} fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
-                          <Tooltip 
-                            contentStyle={{ 
-                              backgroundColor: temaOscuro ? '#fff' : 'rgba(255,255,255,0.9)', 
-                              borderColor: '#e5e7eb', 
-                              borderRadius: '12px', 
-                              boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-                              backdropFilter: 'blur(10px)'
-                            }} 
-                            itemStyle={{ color: '#111827', fontWeight: 'bold' }} 
-                            formatter={(value) => [`$${value}`, undefined]} 
-                          />
-                          <Line type="monotone" dataKey="frances" name="Francés" stroke="#3b82f6" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#3b82f6' }} />
-                          <Line type="monotone" dataKey="aleman" name="Alemán" stroke="#10b981" strokeWidth={3} dot={false} activeDot={{ r: 6, fill: '#10b981' }} />
-                        </LineChart>
-                      </ResponsiveContainer>
                     </div>
                   </div>
 
-                  <div className={`rounded-3xl p-8 shadow-2xl flex flex-col items-center justify-center transition-all duration-500 ${
-                    temaOscuro 
-                      ? 'bg-white' 
-                      : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl shadow-emerald-200/20'
-                  }`}>
-                    <div className={`p-4 rounded-full mb-4 ${
-                      temaOscuro 
-                        ? 'bg-emerald-50' 
-                        : 'bg-gradient-to-br from-emerald-100 to-emerald-50 shadow-md shadow-emerald-200/50'
-                    }`}>
-                      <svg className="w-8 h-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
-                    </div>
-                    <h3 className={`text-lg font-semibold mb-2 ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent'}`}>
-                      Exportar Reporte
-                    </h3>
-                    <p className={`text-sm text-center mb-4 ${temaOscuro ? 'text-gray-500' : 'text-gray-600'}`}>
-                      Descarga tu simulación en formato CSV
-                    </p>
-                    <button 
-                      onClick={exportarExcel}
-                      className={`w-full font-bold py-3 px-6 rounded-xl transition-all shadow-lg ${
-                        temaOscuro 
-                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
-                          : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-emerald-500/30'
-                      }`}
-                    >
-                      📊 Descargar CSV
-                    </button>
-                  </div>
-
-                  <div className={`lg:col-span-3 rounded-3xl shadow-2xl overflow-hidden transition-all duration-500 ${
-                    temaOscuro 
-                      ? 'bg-white' 
-                      : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl'
-                  }`}>
-                    <div className={`flex items-center p-4 ${temaOscuro ? 'bg-gray-50' : 'bg-white/50 backdrop-blur-sm'}`}>
+                  <div className={`lg:col-span-3 rounded-2xl shadow-sm overflow-hidden transition-all duration-500 bg-white dark:bg-gray-900  border border-gray-200 dark:border-gray-800 shadow-sm dark:bg-gray-900`}>
+                    <div className={`flex items-center p-4 bg-white dark:bg-gray-900  dark:bg-gray-950`}>
                       <button 
                         onClick={() => setTablaActiva('frances')} 
-                        className={`flex-1 py-3 text-sm font-bold uppercase tracking-wider transition-colors rounded-xl ${
+                        className={`flex-1 py-3 text-sm font-bold uppercase tracking-wider transition-colors rounded-full ${
                           tablaActiva === 'frances' 
-                            ? temaOscuro 
-                              ? 'bg-white text-blue-600 shadow-md' 
-                              : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/30'
-                            : temaOscuro 
-                              ? 'text-gray-500 hover:bg-gray-100' 
-                              : 'text-gray-600 hover:bg-white/50'
+                            ? 'bg-gray-900 text-white shadow-md dark:bg-white dark:text-gray-900 dark:shadow-md'
+                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800'
                         }`}
                       >
                         Tabla Francesa
                       </button>
                       <button 
                         onClick={() => setTablaActiva('aleman')} 
-                        className={`flex-1 py-3 text-sm font-bold uppercase tracking-wider transition-colors rounded-xl ${
+                        className={`flex-1 py-3 text-sm font-bold uppercase tracking-wider transition-colors rounded-full ${
                           tablaActiva === 'aleman' 
-                            ? temaOscuro 
-                              ? 'bg-white text-emerald-600 shadow-md' 
-                              : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/30'
-                            : temaOscuro 
-                              ? 'text-gray-500 hover:bg-gray-100' 
-                              : 'text-gray-600 hover:bg-white/50'
+                            ? 'bg-gray-900 text-white shadow-md dark:bg-white dark:text-gray-900 dark:shadow-md'
+                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800'
                         }`}
                       >
                         Tabla Alemana
@@ -807,7 +939,7 @@ function App() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left">
                         <thead>
-                          <tr className={`border-b ${temaOscuro ? 'bg-gray-50 border-gray-200' : 'bg-white/50 border-gray-200/50'} text-gray-500 text-xs font-bold uppercase tracking-wider`}>
+                          <tr className={`border-b bg-white dark:bg-gray-900 border-gray-200/50 dark:bg-gray-950 dark:border-gray-800 text-gray-500 text-xs font-bold uppercase tracking-wider`}>
                             <th className="p-4">Periodo</th>
                             <th className="p-4">Estado</th>
                             <th className="p-4">Cuota Total</th>
@@ -816,21 +948,17 @@ function App() {
                             <th className="p-4">Saldo Restante</th>
                           </tr>
                         </thead>
-                        <tbody className={`text-sm divide-y ${temaOscuro ? 'divide-gray-100' : 'divide-gray-200/50'}`}>
+                        <tbody className={`text-sm divide-y divide-gray-200/50 dark:divide-gray-800`}>
                           {filasVisiblesTabla.map((fila) => (
-                            <FilaTabla key={fila.periodo} fila={fila} tablaActiva={tablaActiva} temaOscuro={temaOscuro} />
+                            <FilaTabla key={fila.periodo} fila={fila} tablaActiva={tablaActiva}  />
                           ))}
                         </tbody>
                       </table>
                       {resultado && resultado[tablaActiva].tabla.length > filasVisibles && (
-                        <div className={`p-4 text-center ${temaOscuro ? 'bg-gray-50 border-t border-gray-200' : 'bg-white/50 border-t border-gray-200/50'}`}>
+                        <div className={`p-4 text-center bg-white dark:bg-gray-900 border-t border-gray-200/50 dark:bg-gray-950 dark:border-t dark:border-gray-800`}>
                           <button 
                             onClick={cargarMasFilas}
-                            className={`font-bold py-2 px-6 rounded-xl transition-colors cursor-pointer ${
-                              temaOscuro 
-                                ? 'bg-blue-600 hover:bg-blue-700 text-white' 
-                                : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-md shadow-blue-500/30'
-                            }`}
+                            className={`font-bold py-2 px-6 rounded-xl transition-colors cursor-pointer bg-gray-900 hover:bg-gray-800 text-white shadow-md dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900`}
                           >
                             Cargar más ({resultado[tablaActiva].tabla.length - filasVisibles} restantes)
                           </button>
@@ -846,11 +974,7 @@ function App() {
           {/* Vista Buscador */}
           {vistaActiva === 'buscador' && (
             <div className="space-y-8">
-              <div className={`max-w-5xl mx-auto rounded-3xl shadow-2xl p-8 transition-all duration-500 ${
-                temaOscuro 
-                  ? 'bg-white' 
-                  : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl shadow-emerald-200/20'
-              }`}>
+              <div className={`max-w-5xl mx-auto rounded-2xl shadow-sm p-8 transition-all duration-500 bg-white dark:bg-gray-900  border border-gray-200 dark:border-gray-800 shadow-sm  dark:bg-gray-900`}>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   <div>
                     <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
@@ -872,11 +996,7 @@ function App() {
                         const soloNumeros = e.target.value.replace(/[^0-9]/g, '');
                         setBusquedaMonto(soloNumeros);
                       }}
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`} 
                     />
                   </div>
                   
@@ -897,11 +1017,7 @@ function App() {
                       placeholder="Ej. 36" 
                       value={busquedaPlazo} 
                       onChange={(e) => setBusquedaPlazo(e.target.value)} 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`} 
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`} 
                     />
                   </div>
                   
@@ -920,11 +1036,7 @@ function App() {
                     <select 
                       value={busquedaTipo} 
                       onChange={(e) => setBusquedaTipo(e.target.value)} 
-                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg cursor-pointer transition-all ${
-                        temaOscuro 
-                          ? 'bg-gray-50 border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900' 
-                          : 'bg-white/50 backdrop-blur-sm border-white/50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 shadow-inner'
-                      }`}
+                      className={`w-full p-4 border-2 rounded-xl outline-none font-bold text-lg cursor-pointer transition-all bg-white dark:bg-gray-900  border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-gray-400 focus:border-gray-400 text-gray-900 shadow-inner dark:bg-gray-950 dark:border-gray-800 dark:focus:ring-2 dark:focus:ring-gray-500 dark:focus:border-gray-500 dark:text-gray-100`}
                     >
                       <option value="">Todas</option>
                       <option value="consumo">Consumo</option>
@@ -941,11 +1053,7 @@ function App() {
                       type="button" 
                       onClick={buscarBancosApi} 
                       disabled={buscandoBancos} 
-                      className={`w-full font-bold py-4 px-6 rounded-xl transition-all transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                        temaOscuro 
-                          ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white shadow-lg shadow-emerald-500/50' 
-                          : 'bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-600 hover:to-blue-600 text-white shadow-lg shadow-emerald-500/30'
-                      }`}
+                      className={`w-full font-bold py-4 px-6 rounded-xl transition-all transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-gray-900 hover:bg-gray-800 text-white shadow-lg dark:bg-white dark:hover:bg-gray-200 dark:text-gray-900 dark:shadow-lg`}
                     >
                       {buscandoBancos ? 'Buscando...' : '🔍 Buscar'}
                     </button>
@@ -956,23 +1064,19 @@ function App() {
               {buscandoBancos && (
                 <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {[...Array(3)].map((_, i) => (
-                    <div key={i} className={`rounded-3xl p-6 shadow-xl animate-pulse transition-all duration-500 ${
-                      temaOscuro 
-                        ? 'bg-white' 
-                        : 'bg-white/70 backdrop-blur-xl border border-white/50'
-                    }`}>
+                    <div key={i} className={`rounded-2xl p-6 shadow-sm animate-pulse transition-all duration-500 bg-white dark:bg-gray-900  border border-gray-200 dark:border-gray-800 dark:bg-gray-900`}>
                       <div className="flex items-start justify-between mb-4">
                         <div className="space-y-2">
-                          <div className={`h-6 w-32 rounded ${temaOscuro ? 'bg-gray-200' : 'bg-gray-300/50'}`}></div>
-                          <div className={`h-4 w-48 rounded ${temaOscuro ? 'bg-gray-200' : 'bg-gray-300/50'}`}></div>
+                          <div className={`h-6 w-32 rounded bg-gray-300/50 dark:bg-gray-700`}></div>
+                          <div className={`h-4 w-48 rounded bg-gray-300/50 dark:bg-gray-700`}></div>
                         </div>
-                        <div className={`h-12 w-12 rounded-full ${temaOscuro ? 'bg-gray-200' : 'bg-gray-300/50'}`}></div>
+                        <div className={`h-12 w-12 rounded-full bg-gray-300/50 dark:bg-gray-700`}></div>
                       </div>
-                      <div className={`h-4 w-20 rounded-full mb-4 ${temaOscuro ? 'bg-gray-200' : 'bg-gray-300/50'}`}></div>
-                      <div className={`h-24 rounded-2xl mb-4 ${temaOscuro ? 'bg-gray-100' : 'bg-gray-200/50'}`}></div>
+                      <div className={`h-4 w-20 rounded-full mb-4 bg-gray-300/50 dark:bg-gray-700`}></div>
+                      <div className={`h-24 rounded-2xl mb-4 bg-gray-200/50 dark:bg-gray-800`}></div>
                       <div className="flex items-end justify-between">
-                        <div className={`h-10 w-24 rounded ${temaOscuro ? 'bg-gray-200' : 'bg-gray-300/50'}`}></div>
-                        <div className={`h-12 w-32 rounded-xl ${temaOscuro ? 'bg-gray-200' : 'bg-gray-300/50'}`}></div>
+                        <div className={`h-10 w-24 rounded bg-gray-300/50 dark:bg-gray-700`}></div>
+                        <div className={`h-12 w-32 rounded-full bg-gray-300/50 dark:bg-gray-700`}></div>
                       </div>
                     </div>
                   ))}
@@ -980,22 +1084,16 @@ function App() {
               )}
 
               {!buscandoBancos && bancosEncontrados.length === 0 && !errorBusqueda && (
-                <div className={`max-w-2xl mx-auto rounded-3xl p-12 shadow-2xl text-center transition-all duration-500 ${
-                  temaOscuro 
-                    ? 'bg-white' 
-                    : 'bg-white/70 backdrop-blur-xl border border-white/50 shadow-xl'
-                }`}>
-                  <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 ${
-                    temaOscuro ? 'bg-gray-100' : 'bg-gradient-to-br from-gray-100 to-gray-50 shadow-md'
-                  }`}>
+                <div className={`max-w-2xl mx-auto rounded-2xl p-12 shadow-sm text-center transition-all duration-500 bg-white dark:bg-gray-900  border border-gray-200 dark:border-gray-800 shadow-sm dark:bg-gray-900`}>
+                  <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-gray-100 dark:bg-gray-800 shadow-md dark:bg-gray-800`}>
                     <svg className="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <h3 className={`text-2xl font-bold mb-2 ${temaOscuro ? 'text-gray-900' : 'bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent'}`}>
+                  <h3 className={`text-2xl font-bold mb-2 text-gray-900 tracking-tight dark:text-gray-100`}>
                     No hay resultados
                   </h3>
-                  <p className={temaOscuro ? 'text-gray-500' : 'text-gray-600'}>
+                  <p className={'text-gray-600 dark:text-gray-500'}>
                     Ajusta los filtros de búsqueda para encontrar productos financieros.
                   </p>
                 </div>
@@ -1004,14 +1102,10 @@ function App() {
               {!buscandoBancos && bancosEncontrados.length > 0 && (
                 <div className="max-w-7xl mx-auto">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className={`text-2xl font-bold ${temaOscuro ? 'text-white' : 'bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent'}`}>
+                    <h2 className={`text-2xl font-bold text-gray-900 tracking-tight dark:text-white`}>
                       Mejores Opciones Encontradas
                     </h2>
-                    <span className={`font-bold px-4 py-2 rounded-full ${
-                      temaOscuro 
-                        ? 'bg-emerald-500/20 text-emerald-400' 
-                        : 'bg-gradient-to-r from-emerald-100 to-blue-100 text-gray-800 shadow-md'
-                    }`}>
+                    <span className={`font-bold px-4 py-2 rounded-full bg-gray-100 text-gray-800 shadow-md dark:bg-gray-800 dark:text-gray-300`}>
                       {bancosEncontrados.length} productos
                     </span>
                   </div>
@@ -1023,7 +1117,7 @@ function App() {
                         index={index} 
                         onSelect={seleccionarTasa}
                         formatearMoneda={formatearMoneda}
-                        temaOscuro={temaOscuro}
+                        
                       />
                     ))}
                   </div>
@@ -1034,23 +1128,19 @@ function App() {
         </div>
       </div>
 
-      {/* Botón de cambio de tema */}
+      {/* Botón de cambio de tema (Minimalista Fintech) */}
       <button
         onClick={() => setTemaOscuro(!temaOscuro)}
-        className={`fixed bottom-8 right-8 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 z-50 ${
-          temaOscuro 
-            ? 'bg-white text-gray-900 hover:bg-gray-100 shadow-emerald-500/50' 
-            : 'bg-gradient-to-br from-emerald-500 to-blue-500 text-white hover:from-emerald-600 hover:to-blue-600 shadow-emerald-500/30'
-        }`}
+        className="fixed bottom-8 right-8 w-12 h-12 rounded-full border border-gray-200 shadow-sm flex items-center justify-center transition-all duration-300 hover:shadow-md z-50 bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-900 dark:border-gray-800 dark:text-gray-100 dark:hover:bg-gray-800 dark:hover:border-gray-700"
         aria-label="Cambiar tema"
       >
-        {temaOscuro ? (
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        {!temaOscuro ? (
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
         ) : (
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
         )}
       </button>
