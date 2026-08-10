@@ -245,6 +245,9 @@ class TasaController extends Controller
             }
 
             DB::commit();
+            
+            // Invalida la caché de tasas para asegurar datos frescos
+            \Illuminate\Support\Facades\Cache::flush();
 
             Log::info("Araña ETL procesado: Insertados: {$insertados}, Actualizados: {$actualizados}, Sin Cambios (NO-OP): {$sinCambios}.");
             return response()->json([
@@ -268,38 +271,42 @@ class TasaController extends Controller
         $monto = $request->query('monto');
         $plazo = $request->query('plazo');
         
-        $query = Tasa::query()->where('active', true);
+        $cacheKey = "tasas_" . md5(json_encode([$categoria, $monto, $plazo]));
         
-        if (!empty($categoria) && $categoria !== 'todos') {
-            $query->where('categoria_estandarizada', $categoria);
-        }
-        
-        // No descartar productos que legítimamente tienen monto_maximo o plazo_maximo null (Reglas 6 y 7)
-        if (!empty($monto) && is_numeric($monto)) {
-            $query->where(function($q) use ($monto) {
-                $q->where(function($maxQ) use ($monto) {
-                    $maxQ->where('monto_maximo', '>=', $monto)
-                         ->orWhereNull('monto_maximo');
-                })->where(function($minQ) use ($monto) {
-                    $minQ->where('monto_minimo', '<=', $monto)
-                         ->orWhereNull('monto_minimo');
+        $tasas = \Illuminate\Support\Facades\Cache::remember($cacheKey, 60, function () use ($categoria, $monto, $plazo) {
+            $query = Tasa::query()->where('active', true);
+            
+            if (!empty($categoria) && $categoria !== 'todos') {
+                $query->where('categoria_estandarizada', $categoria);
+            }
+            
+            // No descartar productos que legítimamente tienen monto_maximo o plazo_maximo null (Reglas 6 y 7)
+            if (!empty($monto) && is_numeric($monto)) {
+                $query->where(function($q) use ($monto) {
+                    $q->where(function($maxQ) use ($monto) {
+                        $maxQ->where('monto_maximo', '>=', $monto)
+                             ->orWhereNull('monto_maximo');
+                    })->where(function($minQ) use ($monto) {
+                        $minQ->where('monto_minimo', '<=', $monto)
+                             ->orWhereNull('monto_minimo');
+                    });
                 });
-            });
-        }
-        
-        if (!empty($plazo) && is_numeric($plazo)) {
-            $query->where(function($q) use ($plazo) {
-                $q->where(function($maxQ) use ($plazo) {
-                    $maxQ->where('plazo_maximo', '>=', $plazo)
-                         ->orWhereNull('plazo_maximo');
-                })->where(function($minQ) use ($plazo) {
-                    $minQ->where('plazo_minimo', '<=', $plazo)
-                         ->orWhereNull('plazo_minimo');
+            }
+            
+            if (!empty($plazo) && is_numeric($plazo)) {
+                $query->where(function($q) use ($plazo) {
+                    $q->where(function($maxQ) use ($plazo) {
+                        $maxQ->where('plazo_maximo', '>=', $plazo)
+                             ->orWhereNull('plazo_maximo');
+                    })->where(function($minQ) use ($plazo) {
+                        $minQ->where('plazo_minimo', '<=', $plazo)
+                             ->orWhereNull('plazo_minimo');
+                    });
                 });
-            });
-        }
-        
-        $tasas = $query->orderByRaw('tasa_interes_anual IS NULL ASC, tasa_interes_anual ASC')->get();
+            }
+            
+            return $query->orderByRaw('tasa_interes_anual IS NULL ASC, tasa_interes_anual ASC')->get();
+        });
         
         return response()->json($tasas, 200);
     }
