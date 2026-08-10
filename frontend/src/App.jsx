@@ -4,6 +4,21 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://simulador-bancario.test';
 
+// Mapeo de colores representativos por entidad bancaria para UI/UX
+const obtenerColorBanco = (nombre = '') => {
+  const n = nombre.toLowerCase();
+  if (n.includes('pichincha')) return 'text-amber-600 dark:text-yellow-400'; // Amarillo
+  if (n.includes('guayaquil')) return 'text-purple-600 dark:text-purple-400'; // Violeta
+  if (n.includes('pacífico') || n.includes('pacifico')) return 'text-sky-600 dark:text-sky-400'; // Azul Pacífico
+  if (n.includes('biess') || n.includes('iess')) return 'text-blue-600 dark:text-blue-400'; // Azul Institucional
+  if (n.includes('produbanco')) return 'text-green-600 dark:text-green-400'; // Verde
+  if (n.includes('austro')) return 'text-red-600 dark:text-red-400'; // Rojo
+  if (n.includes('solidario')) return 'text-orange-600 dark:text-orange-400'; // Naranja
+  if (n.includes('banecuador')) return 'text-emerald-600 dark:text-emerald-400'; // Verde Esmeralda
+  if (n.includes('rumiñahui') || n.includes('bgr')) return 'text-teal-600 dark:text-teal-400'; // Verde Institucional BGR
+  return 'text-gray-900 dark:text-gray-100'; // Color por defecto
+};
+
 // Componente memoizado para tarjetas de bancos
 const TarjetaBanco = memo(({ banco, index, onSelect, formatearMoneda, temaOscuro }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -25,7 +40,7 @@ const TarjetaBanco = memo(({ banco, index, onSelect, formatearMoneda, temaOscuro
       <div className="flex flex-col gap-4 mt-8 flex-grow">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <h3 className={`text-2xl font-bold text-gray-900 tracking-tight dark:text-gray-100`}>
+            <h3 className={`text-2xl font-bold tracking-tight ${obtenerColorBanco(banco.banco_nombre)}`}>
               {banco.banco_nombre}
             </h3>
             <p className={`text-sm mt-1 text-gray-600 dark:text-gray-500`}>
@@ -55,32 +70,33 @@ const TarjetaBanco = memo(({ banco, index, onSelect, formatearMoneda, temaOscuro
           </div>
         </div>
 
-        <div className="flex items-end justify-between pt-2 mt-auto">
+        <div className="flex items-center justify-between pt-2 mt-auto">
           <div>
-            <div className={`text-3xl font-bold text-black tracking-tighter dark:text-white`}>
-              {banco.tasa_interes_anual ? `${banco.tasa_interes_anual}%` : 'Tasa No Disponible'}
+            <div className={`font-bold text-black tracking-tighter dark:text-white ${banco.tasa_interes_anual ? 'text-3xl' : 'text-lg mt-1'}`}>
+              {banco.tasa_interes_anual ? `${banco.tasa_interes_anual}%` : (banco.tasa_tipo === 'relative' ? 'Tasa Preferencial' : 'Tasa No Disponible')}
             </div>
             <div className={`text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400 mt-1`}>
-              {banco.tasa_interes_anual ? 'Tasa Anual' : 'Revisar portal oficial'}
+              {banco.tasa_interes_anual ? 'Tasa Anual' : (banco.tasa_tipo === 'relative' ? 'Tasa Relativa / Ver portal' : 'Revisar portal oficial')}
             </div>
           </div>
-          {banco.tasa_interes_anual ? (
-            <button 
-              onClick={() => onSelect(banco)}
-              className={`font-medium py-3 px-6 rounded-xl transition-all shadow-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transform hover:-translate-y-0.5`}
-            >
-              Simular →
-            </button>
-          ) : (
+          <div className="flex gap-2">
             <a 
               href={banco.url_origen || '#'}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-block font-medium py-3 px-6 rounded-xl transition-all shadow-md border border-gray-200 bg-white text-black hover:bg-gray-50 dark:border-gray-700 dark:bg-[#111] dark:text-white dark:hover:bg-[#222] transform hover:-translate-y-0.5`}
+              className={`inline-flex items-center justify-center font-medium text-sm py-2 px-4 rounded-xl transition-all shadow-md border border-gray-200 bg-white text-black hover:bg-gray-50 dark:border-gray-700 dark:bg-[#111] dark:text-white dark:hover:bg-[#222] transform hover:-translate-y-0.5 whitespace-nowrap`}
             >
               Más info ↗
             </a>
-          )}
+            {banco.tasa_interes_anual && (
+              <button 
+                onClick={() => onSelect(banco)}
+                className={`inline-flex items-center justify-center font-medium text-sm py-2 px-4 rounded-xl transition-all shadow-lg bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transform hover:-translate-y-0.5 whitespace-nowrap`}
+              >
+                Simular →
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -279,6 +295,10 @@ function App() {
   }, [busquedaMonto, busquedaPlazo, busquedaTipo]);
 
   const seleccionarTasa = useCallback((banco) => {
+    if (!banco.tasa_interes_anual || isNaN(Number(banco.tasa_interes_anual)) || Number(banco.tasa_interes_anual) <= 0 || (banco.tasa_tipo && banco.tasa_tipo !== 'numeric')) {
+      alert("Este producto financiero no dispone de una tasa de interés numérica para simulación amortizada. Consulta 'Más info' en su portal oficial.");
+      return;
+    }
     setTasa(banco.tasa_interes_anual);
     
     // Import values from the offer if they exist
@@ -1043,6 +1063,7 @@ function App() {
                       <option value="microcredito">Microcrédito</option>
                       <option value="pyme">PYME</option>
                       <option value="hipotecario">Hipotecario</option>
+                      <option value="vehicular">Vehicular</option>
                       <option value="educativo">Educativo</option>
                       <option value="inversion">Inversión</option>
                     </select>

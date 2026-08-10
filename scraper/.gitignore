@@ -25,3 +25,5 @@ venv/
 ENV/
 temp_data.pdf
 temp_data.txt
+.cache_db.json
+*.bak.*

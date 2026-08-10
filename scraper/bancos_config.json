@@ -4,10 +4,37 @@
       "nombre": "Banco Pichincha",
       "creditos": [
         {
-          "url": "https://www.pichincha.com/detalle-producto/personas-credito-hipotecario-de-vivienda"
+          "url": "https://www.pichincha.com/detalle-catalogo/personas-prestamos"
         },
         {
           "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-multiproposito"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-linea-abierta"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-credito-hipotecario-de-vivienda"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-credito-de-vivienda-de-interes-publico-y-social"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-de-construccion"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-para-terreno"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-para-ampliacion-o-remodelacion"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-de-vivienda-para-migrantes"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-para-consultorios-oficinas-locales"
+        },
+        {
+          "url": "https://www.pichincha.com/detalle-producto/personas-prestamo-educativo"
         }
       ]
     },
@@ -15,7 +42,7 @@
       "nombre": "Banco del Pacífico",
       "creditos": [
         {
-          "url": "https://www.bancodelpacifico.com/personas/creditos/creditos-hipotecarios"
+          "url": "https://www.bancodelpacifico.com/personas/creditos"
         },
         {
           "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/credito-respaldado-por-tu-inversion"
@@ -24,7 +51,13 @@
           "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/credito-pacifico"
         },
         {
+          "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/credito-agil"
+        },
+        {
           "url": "https://www.bancodelpacifico.com/personas/creditos/otros-creditos/refinanciamiento-credito-educativo"
+        },
+        {
+          "url": "https://www.bancodelpacifico.com/pyme"
         }
       ]
     },
@@ -32,7 +65,19 @@
       "nombre": "Banco Guayaquil",
       "creditos": [
         {
-          "url": "https://www.bancoguayaquil.com/creditos/credito-pyme/"
+          "url": "https://www.bancoguayaquil.com/creditos/"
+        },
+        {
+          "url": "https://www.bancoguayaquil.com/creditos/multicredito/"
+        },
+        {
+          "url": "https://www.bancoguayaquil.com/creditos/casafacil/"
+        },
+        {
+          "url": "https://www.bancoguayaquil.com/creditos/credito-educativo/"
+        },
+        {
+          "url": "https://www.bancoguayaquil.com/creditos/autofacil/"
         },
         {
           "url": "https://www.bancoguayaquil.com/microfinanzas/"
@@ -46,7 +91,25 @@
           "url": "https://www.biess.fin.ec/quirografarios/credito-inmediato"
         },
         {
-          "url": "https://www.biess.fin.ec/movil/productos-y-servicios/prestamos-hipotecarios"
+          "url": "https://www.biess.fin.ec/hipotecarios"
+        },
+        {
+          "url": "https://www.biess.fin.ec/hipotecarios/vivienda-premier"
+        },
+        {
+          "url": "https://www.biess.fin.ec/hipotecarios/vivienda-terminada"
+        },
+        {
+          "url": "https://www.biess.fin.ec/hipotecarios/construccion-de-vivienda"
+        },
+        {
+          "url": "https://www.biess.fin.ec/hipotecarios/adquisicion-de-terreno"
+        },
+        {
+          "url": "https://www.biess.fin.ec/hipotecarios/adquisicion-de-oficinas--locales-comerciales-y-consultorios"
+        },
+        {
+          "url": "https://www.biess.fin.ec/hipotecarios/sustitucion-de-hipoteca"
         }
       ]
     },
@@ -57,7 +120,19 @@
           "url": "https://www.banecuador.fin.ec/creditopyme/"
         },
         {
-          "url": "https://www.banecuador.fin.ec/creditoempresas/"
+          "url": "https://www.banecuador.fin.ec/creditopyme/creditopymepreferencial/"
+        },
+        {
+          "url": "https://www.banecuador.fin.ec/creditoempresas/creditoasociaciones/"
+        },
+        {
+          "url": "https://www.banecuador.fin.ec/creditopersonas/creditotransicionenergetica/"
+        },
+        {
+          "url": "https://www.banecuador.fin.ec/credito-mineria/"
+        },
+        {
+          "url": "https://www.banecuador.fin.ec/creditopersonas/creditomicroempresa/bantransporte/"
         }
       ]
     },
@@ -65,10 +140,10 @@
       "nombre": "Banco General Rumiñahui",
       "creditos": [
         {
-          "url": "https://www.bgr.com.ec/personas/creditos/credito-en-linea/"
+          "url": "https://www.bgr.com.ec/creditos-para-personas"
         },
         {
-          "url": "https://www.bgr.com.ec/personas/creditos/credito-miti-miti/"
+          "url": "https://www.bgr.com.ec/creditos-para-empresas"
         }
       ]
     },
@@ -76,10 +151,13 @@
       "nombre": "Banco Solidario",
       "creditos": [
         {
+          "url": "https://www.banco-solidario.com/creditos/microcreditos"
+        },
+        {
           "url": "https://www.banco-solidario.com/creditos/credito-personal"
         },
         {
-          "url": "https://www.banco-solidario.com/creditos/microcreditos"
+          "url": "https://www.banco-solidario.com/creditos/credito-olla-de-oro"
         }
       ]
     },
@@ -90,29 +168,22 @@
           "url": "https://www.bancodelaustro.com/principal/personas/creditos/consumo"
         },
         {
+          "url": "https://www.bancodelaustro.com/principal/personas/creditos/vehicular"
+        },
+        {
           "url": "https://www.bancodelaustro.com/principal/personas/creditos/inmobiliario"
-        }
-      ]
-    },
-    {
-      "nombre": "Banco Internacional",
-      "creditos": [
-        {
-          "url": "https://www.bancointernacional.com.ec/creditos/credito-de-consumo/"
         },
         {
-          "url": "https://www.bancointernacional.com.ec/creditos/credito-hipotecario/"
-        }
-      ]
-    },
-    {
-      "nombre": "Banco Bolivariano",
-      "creditos": [
-        {
-          "url": "https://www.bolivariano.com/personas/creditos/credimax-online"
+          "url": "https://www.bancodelaustro.com/principal/empresas/creditos/credito-productivo"
         },
         {
-          "url": "https://www.bolivariano.com/personas/creditos/credimax-educativo"
+          "url": "https://www.bancodelaustro.com/principal/empresas/creditos/microcredito"
+        },
+        {
+          "url": "https://www.bancodelaustro.com/principal/empresas/creditos/credito-back-to-back"
+        },
+        {
+          "url": "https://www.bancodelaustro.com/principal/empresas/creditos/credito-cash-colateral"
         }
       ]
     },
@@ -120,10 +191,19 @@
       "nombre": "Produbanco",
       "creditos": [
         {
-          "url": "https://www.produbanco.com.ec/banca-personas/creditos/"
+          "url": "https://www.produbanco.com.ec/banca-personas/creditos/credito-en-linea/"
         },
         {
-          "url": "https://www.produbanco.com.ec/banca-de-empresas/credito-y-tarjetas-de-credito/"
+          "url": "https://www.produbanco.com.ec/banca-personas/creditos/automotriz/"
+        },
+        {
+          "url": "https://www.produbanco.com.ec/banca-personas/creditos/hipotecario/"
+        },
+        {
+          "url": "https://www.produbanco.com.ec/banca-personas/creditos/hipotecario-para-vivienda-sostenible/"
+        },
+        {
+          "url": "https://www.produbanco.com.ec/banca-personas/creditos/automotriz-con-proposito-sostenible/"
         }
       ]
     }
