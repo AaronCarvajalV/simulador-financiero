@@ -14,6 +14,9 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
 require __DIR__.'/../vendor/autoload.php';
 
 // Bootstrap Laravel and handle the request...
+// Force JSON response to prevent Vercel 500 error on view rendering
+$_SERVER['HTTP_ACCEPT'] = 'application/json';
+
 try {
     /** @var Application $app */
     $app = require_once __DIR__.'/../bootstrap/app.php';
