@@ -19,13 +19,18 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
             if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
-                return response()->json([
+                $response = [
                     'message' => $e->getMessage(),
                     'exception' => get_class($e),
-                    'file' => $e->getFile(),
-                    'line' => $e->getLine(),
-                    'trace' => array_slice($e->getTrace(), 0, 10),
-                ], 500);
+                ];
+                
+                if (config('app.debug')) {
+                    $response['file'] = $e->getFile();
+                    $response['line'] = $e->getLine();
+                    $response['trace'] = array_slice($e->getTrace(), 0, 10);
+                }
+
+                return response()->json($response, 500);
             }
         });
     })->create();
