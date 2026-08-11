@@ -501,8 +501,8 @@ function App() {
             <div className="space-y-8">
               {/* Info de Oferta Seleccionada */}
               {bancoSeleccionado && (
-                <div className={`max-w-5xl mx-auto rounded-2xl p-8 border bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-800 shadow-sm flex flex-col md:flex-row gap-8 items-start transition-all`}>
-                  <div className="flex-1 space-y-4">
+                <div className={`max-w-5xl mx-auto rounded-2xl p-8 border bg-gray-50 border-gray-200 dark:bg-gray-950 dark:border-gray-800 shadow-sm flex flex-col gap-6 items-start transition-all`}>
+                  <div className="w-full space-y-4">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-200 text-xs font-bold uppercase tracking-widest">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -519,7 +519,7 @@ function App() {
                     </div>
                   </div>
                   
-                  <div className="flex-1 w-full p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm relative overflow-hidden group">
+                  <div className="w-full p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm relative overflow-hidden group">
                     <div className="absolute top-0 left-0 w-1 h-full bg-black dark:bg-white"></div>
                     <h4 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-2 flex items-center gap-2">
                       <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
