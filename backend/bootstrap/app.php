@@ -17,8 +17,16 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(function (\Illuminate\Http\Request $request, \Throwable $e) {
-            return true;
+        $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
+            if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'exception' => get_class($e),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                    'trace' => array_slice($e->getTrace(), 0, 10),
+                ], 500);
+            }
         });
     })->create();
 
